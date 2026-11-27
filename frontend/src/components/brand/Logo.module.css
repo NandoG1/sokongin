@@ -1,0 +1,10 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border-radius: 8px;
+}
+
+.logo img {
+  max-width: none;
+}

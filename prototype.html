@@ -1,0 +1,1410 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Demo Sokongin</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout concept: a full-bleed product website (one scroll container #app) with a hideable
+   presenter drawer floating above it; container queries let the same screens render in a phone frame. */
+:root{
+  --bg:#F5F8F6; --surface:#FFFFFF; --surface-2:#EDF3F0; --line:#DAE4DF; --fg:#13221E; --muted:#5A6D67;
+  --brand:#0E6B5B; --brand-ink:#0A4C41; --brand-soft:#DCEFE8; --on-brand:#FFFFFF;
+  --accent:#E3962A; --accent-soft:#FBEBD2; --accent-ink:#8A5410;
+  --ok:#1E8148; --ok-soft:#DFF3E6; --warn:#A86A12; --warn-soft:#FCF0D9; --err:#B83B27; --err-soft:#FBE4DF;
+  --stage:#D9E3DF; --shadow:0 1px 2px rgba(16,40,34,.06),0 8px 24px rgba(16,40,34,.07);
+  --f-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --r:14px; --r-sm:9px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1412; --surface:#141E1B; --surface-2:#1A2622; --line:#28362F; --fg:#E5EEEA; --muted:#93A69F;
+  --brand:#3DBB9F; --brand-ink:#86DDC8; --brand-soft:#16352E; --on-brand:#062A23;
+  --accent:#F0B154; --accent-soft:#3A2C16; --accent-ink:#F6CB86;
+  --ok:#53C27F; --ok-soft:#143323; --warn:#E8B55A; --warn-soft:#3A2D14; --err:#F08470; --err-soft:#3D1E18;
+  --stage:#070B0A; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1412; --surface:#141E1B; --surface-2:#1A2622; --line:#28362F; --fg:#E5EEEA; --muted:#93A69F;
+  --brand:#3DBB9F; --brand-ink:#86DDC8; --brand-soft:#16352E; --on-brand:#062A23;
+  --accent:#F0B154; --accent-soft:#3A2C16; --accent-ink:#F6CB86;
+  --ok:#53C27F; --ok-soft:#143323; --warn:#E8B55A; --warn-soft:#3A2D14; --err:#F08470; --err-soft:#3D1E18;
+  --stage:#070B0A; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}
+
+html{height:100%;box-sizing:border-box}
+*,*::before,*::after{box-sizing:border-box}
+body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;line-height:1.2;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(30px,4.4vw,50px);font-weight:800;letter-spacing:-.025em}
+h2{font-size:24px;font-weight:800}
+h3{font-size:18px;font-weight:700}
+h4{font-size:15px;font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit}
+input,select,textarea{font:inherit;color:var(--fg)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-size:.86em;letter-spacing:0}
+.mut{color:var(--muted)}
+.sm{font-size:13px}
+.xs{font-size:12px}
+.b{font-weight:700}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* stage + app shell */
+#stage{height:100%;display:flex;justify-content:center;align-items:stretch;background:var(--bg)}
+#stage.phone{background:var(--stage);align-items:center;padding:20px}
+#device{height:100%;width:100%;container-type:inline-size;position:relative;overflow:hidden;background:var(--bg)}
+#app{height:100%;width:100%;overflow-y:auto;overflow-x:hidden;background:var(--bg);position:relative;scroll-behavior:smooth}
+/* column layout so the phone tab bar always sits at the bottom edge, even on short pages, and stays pinned while scrolling */
+#app{display:flex;flex-direction:column}
+#app>*{flex-shrink:0}
+#app>main{flex-grow:1}
+#stage.phone #device{width:390px;max-width:100%;height:min(844px,100%);border-radius:42px;border:10px solid #0A0F0E;box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translateZ(0)}
+@media (prefers-reduced-motion: reduce){#app{scroll-behavior:auto}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{padding-block:28px 64px;display:flex;flex-direction:column;gap:22px}
+.narrow{max-width:760px}
+.mid{max-width:920px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:18px;min-height:64px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.02em;background:none;border:0;cursor:pointer;padding:0;color:var(--fg)}
+.logo .mk{width:30px;height:30px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:var(--on-brand)}
+.logo .tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent-ink);padding:2px 7px;border-radius:6px}
+.nav-links{display:flex;gap:4px;flex:1}
+.nl{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:10px;border:0;background:none;cursor:pointer;color:var(--muted);font-weight:600;font-size:14px}
+.nl:hover{background:var(--surface-2);color:var(--fg)}
+.nl.on{color:var(--brand-ink);background:var(--brand-soft)}
+.nl .lk{display:inline-flex;color:var(--muted);opacity:.8}
+.nl svg{width:16px;height:16px}
+.top-r{display:flex;align-items:center;gap:10px;margin-left:auto}
+.icon-btn{position:relative;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--fg)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn .dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface)}
+.ava{width:36px;height:36px;border-radius:50%;display:inline-grid;place-items:center;font-weight:700;font-size:13px;background:var(--accent-soft);color:var(--accent-ink);flex:none}
+.ava.lg{width:56px;height:56px;font-size:18px}
+.ava.xl{width:72px;height:72px;font-size:22px}
+.ava.g{background:var(--brand-soft);color:var(--brand-ink)}
+.ava-btn{border:0;background:none;padding:0;cursor:pointer;border-radius:50%}
+.pub-links{display:flex;gap:6px;align-items:center;margin-left:auto}
+.btabs{display:none}
+.hamb{display:none;margin-right:-6px}
+/* phone side drawer (website-style nav). Fixed inside #device, so it also works inside the phone frame */
+.mnav{position:fixed;inset:0;z-index:45;pointer-events:none;visibility:hidden;transition:visibility 0s linear .22s}
+.mnav.open{visibility:visible;transition:none}
+.mnav-bg{position:absolute;inset:0;background:rgba(8,20,17,.45);opacity:0;transition:opacity .2s ease}
+.mnav-p{position:absolute;top:0;left:0;bottom:0;width:min(300px,84%);background:var(--surface);border-right:1px solid var(--line);box-shadow:12px 0 40px rgba(0,0,0,.18);transform:translateX(-105%);transition:transform .22s ease;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));gap:6px;overflow-y:auto}
+.mnav.open{pointer-events:auto}
+.mnav.open .mnav-bg{opacity:1}
+.mnav.open .mnav-p{transform:none}
+.mnav-h{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+.mnav-u{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:var(--surface-2);margin-bottom:6px}
+.mi{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:10px;border:0;background:none;cursor:pointer;font-weight:600;font-size:15px;color:var(--fg);text-align:left}
+.mi svg{width:19px;height:19px;color:var(--muted);flex:none}
+.mi:hover{background:var(--surface-2)}
+.mi.on{background:var(--brand-soft);color:var(--brand-ink)}
+.mi.on svg{color:var(--brand-ink)}
+.mi .lk{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);padding:2px 8px;border-radius:7px}
+.mi .lk svg{width:12px;height:12px;color:inherit}
+.mi .cnt-b{margin-left:auto;font-size:11px;font-weight:800;background:var(--accent);color:#2B1A03;padding:1px 8px;border-radius:8px}
+.mnav-f{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:700;font-size:14px;cursor:pointer;transition:transform .12s ease,background .12s ease,border-color .12s ease;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:16px;height:16px;flex:none}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.btn.pri:hover{background:var(--brand-ink);border-color:var(--brand-ink)}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:#2B1A03}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--fg);background:var(--surface-2)}
+.btn.danger{color:var(--err);border-color:color-mix(in srgb,var(--err) 35%,var(--line))}
+.btn.danger.solid{background:var(--err);color:#fff;border-color:var(--err)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}
+.btn.lg{padding:14px 22px;font-size:16px;border-radius:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn.block{width:100%}
+.link{background:none;border:0;padding:0;color:var(--brand);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.row.end{justify-content:flex-end}
+.stack{display:flex;flex-direction:column;gap:12px}
+.stack.t{gap:6px}
+.stack.l{gap:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.side{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.grid2>*,.grid3>*,.side>*{min-width:0}
+
+/* surfaces */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px}
+.card.flat{background:var(--surface-2);border-color:transparent}
+.card.pad-l{padding:26px}
+.card.hl{border-color:color-mix(in srgb,var(--brand) 55%,var(--line));box-shadow:0 0 0 3px var(--brand-soft)}
+.card.click{cursor:pointer;transition:border-color .12s}
+.card.click:hover{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+.divider{height:1px;background:var(--line);margin:2px 0}
+
+/* pills/chips */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.pill svg{width:13px;height:13px}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.err{background:var(--err-soft);color:var(--err)}
+.pill.brand{background:var(--brand-soft);color:var(--brand-ink)}
+.pill.acc{background:var(--accent-soft);color:var(--accent-ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--brand-soft);border-color:color-mix(in srgb,var(--brand) 40%,transparent);color:var(--brand-ink)}
+.chip.dash{border-style:dashed;color:var(--muted)}
+.chip svg{width:14px;height:14px}
+
+/* banners */
+.ban{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface)}
+.ban .bi{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
+.ban .bi svg{width:19px;height:19px}
+.ban .bt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ban.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 25%,transparent)}
+.ban.warn .bi{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.ban.ok{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 25%,transparent)}
+.ban.ok .bi{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.ban.err{background:var(--err-soft);border-color:color-mix(in srgb,var(--err) 25%,transparent)}
+.ban.err .bi{background:color-mix(in srgb,var(--err) 18%,transparent);color:var(--err)}
+.ban.info .bi{background:var(--brand-soft);color:var(--brand-ink)}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.field>.lab{font-size:14px;font-weight:700}
+.field .hint{font-size:12.5px;color:var(--muted)}
+.field .errt{font-size:12.5px;color:var(--err);font-weight:600}
+.inp{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:var(--surface);outline:none;transition:border-color .12s,box-shadow .12s}
+.inp:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.inp.bad{border-color:var(--err);box-shadow:0 0 0 3px var(--err-soft)}
+textarea.inp{min-height:96px;resize:vertical;line-height:1.5}
+.inp-wrap{position:relative}
+.inp-wrap .cnt{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.inp-wrap .cnt.full{color:var(--ok)}
+.inp.mono-in{font-family:var(--f-mono);letter-spacing:.06em;padding-right:64px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--surface);text-align:left;width:100%}
+.opt .rd{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);margin-top:2px;display:grid;place-items:center}
+.opt.on{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.opt.on .rd{border-color:var(--brand)}
+.opt.on .rd::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--brand)}
+.opt .ot{display:flex;flex-direction:column;gap:2px}
+.ck{display:flex;gap:10px;align-items:flex-start;cursor:pointer;background:none;border:0;padding:0;text-align:left;width:100%}
+.ck .bx{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px;background:var(--surface)}
+.ck.on .bx{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.ck .bx svg{width:13px;height:13px;opacity:0}
+.ck.on .bx svg{opacity:1}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:14px;display:flex;align-items:center;gap:14px;background:var(--surface-2)}
+.thumb{width:84px;height:54px;border-radius:7px;background:linear-gradient(135deg,var(--brand-soft),var(--accent-soft));position:relative;overflow:hidden;flex:none}
+.thumb::before{content:"";position:absolute;left:8px;top:10px;width:20px;height:26px;border-radius:4px;background:color-mix(in srgb,var(--brand) 35%,transparent)}
+.thumb::after{content:"";position:absolute;left:34px;top:12px;width:40px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--fg) 22%,transparent);box-shadow:0 10px 0 color-mix(in srgb,var(--fg) 15%,transparent),0 20px 0 color-mix(in srgb,var(--fg) 12%,transparent)}
+.otp{display:flex;gap:10px}
+.otp input{width:52px;height:60px;text-align:center;font-size:24px;font-weight:800;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.otp input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--surface)}
+.stepper button{width:40px;height:42px;border:0;background:none;cursor:pointer;font-size:18px;font-weight:700}
+.stepper span{min-width:44px;text-align:center;font-weight:800;font-size:17px}
+
+/* steps */
+.steps{display:flex;gap:6px;list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{flex:1;display:flex;flex-direction:column;gap:7px;font-size:12.5px;font-weight:600;color:var(--muted);min-width:0}
+.steps li::before{content:"";height:4px;border-radius:4px;background:var(--line)}
+.steps li.done::before{background:var(--brand)}
+.steps li.cur::before{background:linear-gradient(90deg,var(--brand) 50%,var(--line) 50%)}
+.steps li.cur{color:var(--fg)}
+.steps .n{display:none}
+.steps .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* timeline */
+.tl{display:flex;flex-direction:column;gap:0;list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:28px 1fr;gap:12px;position:relative;padding-bottom:16px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .d{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);border:2px solid var(--line);z-index:1}
+.tl .d svg{width:14px;height:14px}
+.tl li.done .d{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.tl li.done::before{background:var(--brand)}
+.tl li.cur .d{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.tl li.bad .d{background:var(--err-soft);border-color:var(--err);color:var(--err)}
+.tl .tt{display:flex;flex-direction:column;gap:2px;padding-top:3px}
+
+/* kv */
+.kv{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:10px 18px;margin:0}
+.kv dt{color:var(--muted);font-size:13.5px}
+.kv dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+
+/* meter */
+.meter{display:grid;grid-template-columns:118px 1fr 36px;gap:10px;align-items:center;font-size:13px}
+.meter .bar{height:7px;border-radius:7px;background:var(--surface-2);overflow:hidden}
+.meter .bar i{display:block;height:100%;border-radius:7px;background:var(--brand)}
+.meter.acc .bar i{background:var(--accent)}
+.meter b{font-family:var(--f-mono);font-size:12px;text-align:right}
+
+/* chain */
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.chain .k{padding:4px 10px;border-radius:8px;background:var(--surface-2);font-weight:600}
+.chain .k.n{background:var(--accent-soft);color:var(--accent-ink)}
+.chain .k.s{background:var(--brand-soft);color:var(--brand-ink)}
+.chain .ar{color:var(--muted)}
+
+/* score ring */
+.ring{--v:.8;width:66px;height:66px;border-radius:50%;background:conic-gradient(var(--brand) calc(var(--v)*360deg),var(--surface-2) 0);display:grid;place-items:center;flex:none}
+.ring span{width:52px;height:52px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{padding:10px 14px;border:0;background:none;cursor:pointer;font-weight:700;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;display:inline-flex;gap:7px;align-items:center}
+.tab.on{color:var(--brand-ink);border-bottom-color:var(--brand)}
+.tab .c{font-size:11px;background:var(--surface-2);padding:1px 7px;border-radius:8px}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:11px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:7px 13px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+.tbl th{text-align:left;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.tbl td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.hl td{background:color-mix(in srgb,var(--accent-soft) 55%,transparent)}
+
+/* hero (landing) */
+.hero{background:radial-gradient(1200px 400px at 85% -10%,var(--brand-soft),transparent 60%),var(--bg)}
+.hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-block:56px 64px}
+.hero-in>*{min-width:0}
+.hero h1 em{font-style:normal;color:var(--brand)}
+.hero .sub{font-size:18px;color:var(--muted);max-width:56ch}
+.trust{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:600}
+.trust span{display:inline-flex;gap:6px;align-items:center}
+.trust svg{width:15px;height:15px;color:var(--brand)}
+.sec{padding-block:56px}
+.sec.alt{background:var(--surface);border-block:1px solid var(--line)}
+.jr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:j}
+.jr li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;counter-increment:j}
+.jr li::before{content:counter(j);width:30px;height:30px;border-radius:9px;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;font-weight:800;font-size:14px}
+.jr.acc li::before{background:var(--accent-soft);color:var(--accent-ink)}
+.stat b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em}
+details.faq{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0}
+details.faq summary{cursor:pointer;padding:16px 18px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.faq summary::after{content:"+";font-size:20px;line-height:1;color:var(--brand)}
+details.faq[open] summary::after{content:"–"}
+details.faq p{padding:0 18px 16px;color:var(--muted)}
+footer.ft{border-top:1px solid var(--line);padding-block:26px;color:var(--muted);font-size:13px}
+
+/* lock */
+.locked{position:relative;border-radius:var(--r);overflow:hidden;min-height:420px}
+.locked .blur{filter:blur(5px) saturate(.6);opacity:.55;pointer-events:none;user-select:none;max-height:760px;overflow:hidden}
+.locked .over{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding:64px 16px 20px;background:color-mix(in srgb,var(--bg) 35%,transparent)}
+.lock-card{max-width:460px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.lock-ic{width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center}
+.lock-ic svg{width:24px;height:24px}
+.lock-mini{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);background:var(--surface-2);padding:4px 9px;border-radius:8px}
+.lock-mini svg{width:13px;height:13px}
+.feat.lockedf{opacity:.62}
+
+/* loading */
+.load{display:flex;flex-direction:column;gap:18px;align-items:flex-start;padding:30px}
+.load ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.load li{display:flex;gap:12px;align-items:center;font-weight:600;color:var(--muted);animation:lt .2s forwards;animation-delay:var(--dl)}
+.load li .ic{position:relative;width:22px;height:22px;flex:none}
+.load li .sp,.load li .okc{position:absolute;inset:0}
+.load li .sp{border:2.5px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite,hide .01s forwards;animation-delay:0s,var(--dl)}
+.load li .okc{border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;opacity:0;animation:show .2s forwards;animation-delay:var(--dl)}
+.load li .okc svg{width:13px;height:13px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes hide{to{opacity:0}}
+@keyframes show{to{opacity:1}}
+@keyframes lt{to{color:var(--fg)}}
+.pulse{width:58px;height:58px;border-radius:16px;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;animation:pl 1.6s ease-in-out infinite}
+.pulse svg{width:28px;height:28px}
+@keyframes pl{50%{transform:scale(1.06);box-shadow:0 0 0 10px color-mix(in srgb,var(--brand) 10%,transparent)}}
+
+/* candidate */
+.cand{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:start}
+.cand .rank{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.score-big{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.facets{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px;border-radius:12px;background:var(--surface-2)}
+.facets>*{min-width:0}
+
+/* toast & modal */
+#toasts{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;z-index:60;max-width:min(380px,calc(100% - 36px))}
+.toast{background:var(--fg);color:var(--bg);border-radius:13px;padding:13px 15px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;font-size:14px;font-weight:600;animation:tin .25s ease}
+.toast svg{width:18px;height:18px;flex:none;color:var(--accent)}
+.toast .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.modal-bg{position:fixed;inset:0;background:rgba(8,20,17,.45);z-index:50;display:grid;place-items:center;padding:18px;animation:fin .15s ease}
+@keyframes fin{from{opacity:0}}
+.modal{width:min(560px,100%);max-height:calc(100% - 20px);overflow:auto;background:var(--surface);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+
+/* misc */
+.empty{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;padding:44px 20px}
+.empty .ei{width:60px;height:60px;border-radius:18px;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center}
+.empty .ei svg{width:28px;height:28px}
+.need{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
+.need:last-child{border-bottom:0}
+.nid{font-family:var(--f-mono);font-size:12px;font-weight:600;padding:3px 0;border-radius:7px;background:var(--accent-soft);color:var(--accent-ink);text-align:center}
+.sk-card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.sk-card.off{opacity:.55}
+.because{font-size:15px;line-height:1.6}
+.because b{color:var(--brand-ink)}
+.why{font-size:13px;color:var(--muted);background:var(--surface-2);border-radius:9px;padding:10px 12px}
+.stars{display:inline-flex;gap:3px}
+.stars button{border:0;background:none;padding:2px;cursor:pointer;color:var(--line)}
+.stars button.on{color:var(--accent)}
+.stars svg{width:24px;height:24px;fill:currentColor}
+.ktp{aspect-ratio:1.58;width:100%;max-width:100%;border-radius:12px;background:linear-gradient(140deg,#9ED3E6,#D8EEF5 55%,#B8DDE9);position:relative;overflow:hidden;color:#173B47}
+.ktp .ph{position:absolute;right:7%;top:20%;width:24%;height:56%;border-radius:6px;background:linear-gradient(#E36C5B,#C9503F);opacity:.85}
+.ktp .ph::after{content:"";position:absolute;left:28%;top:16%;width:44%;height:36%;border-radius:50%;background:rgba(255,255,255,.55)}
+.ktp .ln{position:absolute;left:7%;height:6px;border-radius:4px;background:rgba(23,59,71,.28);filter:blur(1.2px)}
+.ktp .lb{position:absolute;left:7%;top:7%;font-size:11px;font-weight:800;letter-spacing:.08em}
+.ktp .wm{position:absolute;inset:auto 0 8% 0;text-align:center;font-size:11px;font-weight:800;letter-spacing:.2em;color:rgba(23,59,71,.45)}
+.cert{border:2px solid var(--brand);border-radius:16px;padding:26px;background:linear-gradient(160deg,var(--surface),var(--brand-soft));display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center}
+.cert .nm{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.task{display:grid;grid-template-columns:44px 1fr auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.feed{display:flex;gap:12px;align-items:flex-start}
+.notif{display:grid;grid-template-columns:12px 1fr auto;gap:14px;align-items:center;padding:16px;border-radius:12px;cursor:pointer;border:1px solid transparent;background:none;text-align:left;width:100%}
+.notif:hover{background:var(--surface-2)}
+.notif .u{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.notif .u.r{background:transparent;border:1.5px solid var(--line)}
+.illus{border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:14px}
+.vbadge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ok)}
+.vbadge svg{width:14px;height:14px}
+
+/* presenter drawer (deliberately always dark so it never blends into the product UI) */
+#fab{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:center;gap:8px;padding:9px 13px 9px 11px;border-radius:12px;border:1px solid #2A3A35;background:#0F1715;color:#DCE8E4;font:700 13px var(--f-body);cursor:pointer;opacity:.55;transition:opacity .15s}
+#fab:hover,#fab:focus-visible{opacity:1}
+#fab svg{width:16px;height:16px}
+#fab[hidden]{display:none}
+#panel{position:fixed;top:0;left:0;bottom:0;width:330px;max-width:92vw;z-index:90;background:#0F1715;color:#DCE8E4;border-right:1px solid #24332E;box-shadow:12px 0 40px rgba(0,0,0,.35);transform:translateX(calc(-100% - 64px));visibility:hidden;transition:transform .22s ease,visibility 0s linear .22s;display:flex;flex-direction:column;font-family:var(--f-body);padding-left:env(safe-area-inset-left,0px)}
+#panel.open{transform:none;visibility:visible;transition:transform .22s ease}
+#panel .ph{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 12px;padding-top:calc(16px + env(safe-area-inset-top,0px));border-bottom:1px solid #22302B}
+#panel .ph b{font-size:15px}
+#panel .ph .t{font-size:11px;color:#8FA59E;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+#panel .pb{flex:1;overflow:auto;padding:12px 14px 20px;display:flex;flex-direction:column;gap:16px}
+#panel .pg{display:flex;flex-direction:column;gap:6px}
+#panel .pgt{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7F958E}
+#panel .pi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 9px;border-radius:8px;border:0;background:none;color:#DCE8E4;font-size:13.5px;font-weight:500;cursor:pointer}
+#panel .pi:hover{background:#1A2622}
+#panel .pi.on{background:#163C34;color:#9FE6D3;font-weight:700}
+#panel .pi .lk{margin-left:auto;color:#E9B45E;display:inline-flex}
+#panel .pi .lk svg{width:13px;height:13px}
+#panel .pseg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#17221F;padding:3px;border-radius:10px}
+#panel .pseg.two{grid-template-columns:1fr 1fr}
+#panel .pseg button{border:0;background:none;color:#A8BBB5;font:700 12px var(--f-body);padding:8px 4px;border-radius:7px;cursor:pointer}
+#panel .pseg button.on{background:#2B4740;color:#fff}
+#panel .pbtn{display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:9px;border:1px solid #2A3A35;background:#141F1C;color:#DCE8E4;font:600 13px var(--f-body);cursor:pointer;text-align:left}
+#panel .pbtn:hover{border-color:#3E5A52}
+#panel .pbtn svg{width:15px;height:15px;flex:none;color:#7FD3BE}
+#panel .pitch{background:#1A2925;border:1px solid #2B4740;border-radius:10px;padding:11px 12px;font-size:13px;line-height:1.5;color:#CFE3DC}
+#panel .pitch b{color:#fff;display:block;margin-bottom:3px}
+#panel .pf{padding:12px 16px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #22302B;font-size:12px;color:#8FA59E}
+#panel kbd{font-family:var(--f-mono);background:#22302B;border-radius:5px;padding:1px 6px;color:#DCE8E4}
+#panel .x{width:32px;height:32px;border-radius:8px;border:1px solid #2A3A35;background:none;color:#DCE8E4;cursor:pointer;display:grid;place-items:center}
+#panel .x svg{width:16px;height:16px}
+
+/* responsive via the app's own width (works in phone frame too) */
+@container (max-width: 900px){
+  .hero-in{grid-template-columns:1fr;padding-block:36px 44px}
+  .side{grid-template-columns:1fr}
+  .grid4{grid-template-columns:1fr 1fr}
+  .grid3{grid-template-columns:1fr}
+}
+@container (max-width: 720px){
+  .nav-links{display:none}
+  .pub-links .hide-n{display:none}
+  .grid2{grid-template-columns:1fr}
+  .facets{grid-template-columns:1fr}
+  .cand{grid-template-columns:minmax(0,1fr)}
+  .cand>.ava{display:none}
+  .score-big{order:-1;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left}
+  .score-big .xs{text-align:left!important;max-width:none!important}
+  .kv{grid-template-columns:1fr;gap:2px 0}
+  .kv dd{margin-bottom:8px}
+  .hamb{display:grid}
+  .top-r .ava-btn,.top-r>.ava,.pub-links .btn.ghost{display:none}
+  .btabs-old{display:flex;position:sticky;bottom:0;z-index:30;box-shadow:0 -6px 20px rgba(16,40,34,.08);background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+  .btabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font-size:11px;font-weight:700;color:var(--muted);padding:6px 2px;cursor:pointer;position:relative}
+  .btabs button.on{color:var(--brand)}
+  .btabs svg{width:20px;height:20px}
+  .btabs .lk{position:absolute;top:2px;right:calc(50% - 20px);color:var(--accent)}
+  .btabs .lk svg{width:11px;height:11px}
+  .top-r .chip-st{display:none}
+  h1{font-size:32px}
+  .page{padding-block:20px 40px}
+  .task{grid-template-columns:40px 1fr;}
+  .task>.who{display:none}
+  .otp input{width:44px;height:54px}
+  .steps .l{font-size:11px}
+  .need{grid-template-columns:40px 1fr}
+  .need .act{display:none}
+  .meter{grid-template-columns:100px 1fr 34px}
+  .pill{white-space:normal;max-width:100%}
+  .card.pad-l{padding:20px}
+  .lock-card{padding:22px}
+}
+@media (max-width: 480px){ #stage.phone{padding:0} #stage.phone #device{border:0;border-radius:0;height:100%;width:100%} }
+</style>
+
+<div id="stage"><div id="device"><div id="app"></div></div></div>
+<div id="toasts" aria-live="polite"></div>
+<button id="fab" type="button" aria-label="Buka panel demo"></button>
+<aside id="panel" aria-label="Panel navigasi demo"></aside>
+
+<script>
+/* ============================================================
+   Sokongin interactive demo — frontend only, all data is mock.
+   Single state object -> render(). Clicks are delegated via
+   data-go (navigate) and data-act (action) attributes.
+   ============================================================ */
+const IC = {
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  right:'<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+  left:'<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+  bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  brief:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  msg:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  alert:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  award:'<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
+  heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+  max:'<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
+  phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+  refresh:'<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  eyeoff:'<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>',
+  inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  logo:'<path d="M7 14c1.5 2 3 3 5 3s3.5-1 5-3"/><path d="M8 9.5h.01M16 9.5h.01"/><path d="M4 12a8 8 0 0 1 16 0"/>',
+  sliders:'<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>'
+};
+const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------- mock data ---------------- */
+const NEEDS = [
+  ['N1','Pembeli bisa melihat produk secara online','dari: "Pembeli bisa lihat produk"'],
+  ['N2','Pembeli bisa memesan tanpa chat bolak-balik','dari: "pesan sendiri" + jawaban Anda'],
+  ['N3','Pesanan tercatat otomatis','dari: "tidak mau salah catat pesanan"'],
+  ['N4','Ada peringatan sebelum bahan baku habis','dari: "stok sering tiba-tiba habis"'],
+  ['N5','Anda bisa menjalankan semuanya sendiri setelah relawan selesai','ditambahkan karena Anda memilih bantuan sekali pasang']
+];
+const SKILLS = [
+  {id:'wa', refs:'N2', want:'pembeli pesan lewat WhatsApp tanpa chat manual', can:'menyiapkan pemesanan WhatsApp Business', why:'Anda memilih tetap pakai WhatsApp. Template pesanan dan tautan katalog menghapus chat manual.'},
+  {id:'sheet', refs:'N3, N4', want:'pesanan tercatat otomatis dan stok tidak tiba-tiba habis', can:'membuat otomatisasi Google Sheets', why:'Pesanan masuk otomatis ke Google Sheets, dan rumus pengingat stok mencegah bahan baku habis mendadak.'},
+  {id:'cat', refs:'N1', want:'pembeli bisa melihat produk Anda', can:'menyiapkan katalog produk', why:'Pembeli butuh daftar produk lengkap dengan harga dan foto.'},
+  {id:'doc', refs:'N5', want:'bisa menjalankannya sendiri setelah serah terima', can:'membuat panduan sederhana dan melatih Anda', why:'Ini proyek sekali pasang, jadi Anda harus bisa menjalankan sistemnya sendiri setelah relawan selesai.'},
+  {id:'photo', refs:'N1', want:'foto produk yang lebih menarik', can:'memotret produk', why:'Foto yang bagus membuat katalog lebih menarik, tapi katalog tetap bisa jalan tanpanya.'}
+];
+const ROLES = {
+  r1:{name:'Pemesanan & katalog', skills:['WhatsApp Business','Katalog produk','Foto produk'], tasks:[['R1','Menyiapkan cara pembeli melihat produk dan harga','N1'],['R2','Membuat pemesanan tanpa chat bolak-balik','N2']]},
+  r2:{name:'Operasional & data', skills:['Otomatisasi Google Sheets','Panduan & pelatihan'], tasks:[['R1','Merancang catatan pesanan yang mencatat setiap pesanan otomatis','N3'],['R2','Membuat peringatan stok bahan baku','N4'],['R3','Melatih pemilik menjalankan dan merawat sistem sendiri','N5']]}
+};
+const CANDS = {
+  r2:[
+    {n:'Dimas Pratama', ini:'DP', city:'Bandung · online', h:10, sk:.91, re:.80, cx:.60, av:1.0, suv:.81, svu:.85, H:.83, tag:'Sangat cocok dua arah', goal:'Ingin berkembang di analisis data & dasbor; suka membantu usaha makanan kecil.', chain:['N3 Pesanan tercatat otomatis','otomatisasi spreadsheet','Sistem pesanan katering (2025)','Dasbor stok laundry (2026)'], gap:'Tidak ada untuk peran ini', resp:'accept'},
+    {n:'Ayu Lestari', ini:'AL', city:'Jakarta · online', h:8, sk:.62, re:.70, cx:.75, av:1.0, suv:.69, svu:.70, H:.70, tag:'Cocok', goal:'Ingin pengalaman nyata membantu UMKM sebelum lulus.', chain:['N4 Peringatan stok','otomatisasi spreadsheet','Sheet inventaris warung (2024)'], gap:'Pelatihan & dokumentasi: buktinya masih sedikit', resp:'accept'},
+    {n:'Dewi Anggraini', ini:'DA', city:'Bandung · bisa tatap muka', h:6, sk:.51, re:.55, cx:.70, av:1.0, suv:.59, svu:.80, H:.68, tag:'Semangat, masih berkembang', goal:'Ingin belajar otomatisasi lewat proyek nyata.', chain:['N5 Pemilik jalan sendiri','pelatihan & dokumentasi','Mengajar kelas pembukuan UMKM (2025)'], gap:'Otomatisasi spreadsheet ada di daftar belajarnya', resp:'accept'},
+    {n:'Eko Saputra', ini:'ES', city:'Surabaya · online', h:5, sk:.58, re:.65, cx:.55, av:.80, suv:.60, svu:.60, H:.60, tag:'Cocok sebagian', goal:'Mencari proyek singkat di sela kuliah.', chain:['N3 Pesanan tercatat otomatis','otomatisasi spreadsheet','Sheet pendaftaran acara kampus (2023)'], gap:'Punya 5 dari 6 jam/minggu yang dibutuhkan', resp:'accept'},
+    {n:'Raka Wijaya', ini:'RW', city:'Bandung · online', h:12, sk:.55, re:.60, cx:.40, av:.90, suv:.54, svu:.35, H:.43, tag:'Mampu, minat rendah', goal:'Tujuannya menjadi ML engineer.', chain:['N3 Pesanan tercatat otomatis','otomatisasi spreadsheet','Hanya diklaim, belum ada bukti'], gap:'Proyek ini tidak punya pekerjaan AI yang ia cari', resp:'decline'}
+  ],
+  r1:[
+    {n:'Nadia Putri', ini:'NP', city:'Bandung · online', h:8, sk:.88, re:.75, cx:.80, av:1.0, suv:.84, svu:.80, H:.82, tag:'Sangat cocok dua arah', goal:'Ingin portofolio digital marketing untuk UMKM makanan.', chain:['N2 Pesan tanpa chat manual','setup WhatsApp Business','Katalog WA & balasan otomatis toko roti (2025)'], gap:'Tidak ada untuk peran ini', resp:'accept'},
+    {n:'Putri Maharani', ini:'PM', city:'Yogyakarta · online', h:6, sk:.60, re:.55, cx:.85, av:1.0, suv:.68, svu:.90, H:.77, tag:'Paham konteks usaha', goal:'Senang membantu usaha rumahan go digital.', chain:['N1 Lihat produk online','setup katalog produk','Katalog Instagram toko batik (2026)'], gap:'Setup WhatsApp Business: masih dasar', resp:'accept'},
+    {n:'Fajar Nugroho', ini:'FN', city:'Cimahi · bisa tatap muka', h:10, sk:.72, re:.70, cx:.50, av:.90, suv:.67, svu:.75, H:.71, tag:'Cocok', goal:'Ingin mencoba proyek sosial.', chain:['N2 Pesan tanpa chat manual','setup WhatsApp Business','Booking klinik via WA (2024)'], gap:'Lebih terbiasa dengan organisasi besar', resp:'accept'},
+    {n:'Bagus Santoso', ini:'BS', city:'Jakarta · online', h:4, sk:.80, re:.60, cx:.45, av:.70, suv:.66, svu:.40, H:.50, tag:'Mampu, minat rendah', goal:'Lebih suka proyek e-commerce besar.', chain:['N1 Lihat produk online','setup katalog produk','Toko WooCommerce (2023)'], gap:'Waktu 4 jam/minggu, kurang dari yang dibutuhkan', resp:'decline'}
+  ]
+};
+const DIMAS_ITEMS = [
+  ['Sistem pesanan untuk katering ibu','2025 · memimpin','Membuat sistem pencatatan pesanan di Google Sheets untuk usaha katering ibu, lalu melatih ibu memakainya.','bisa membuat otomatisasi spreadsheet · pernah merancang catatan pesanan dan melatih pemilik · terbiasa dengan usaha makanan mikro'],
+  ['Dasbor stok untuk laundry (freelance)','2026 · memimpin','Dasbor stok di Google Sheets dengan penanda stok menipis.','bisa membuat otomatisasi spreadsheet · pernah membuat peringatan stok · usaha jasa kecil'],
+  ['Asisten dosen, Dasar Pemrograman','2024 · memimpin','Memandu praktikum mingguan untuk 40 mahasiswa baru.','pernah mengajar orang awam']
+];
+function adminSeed(){ return [
+  {id:'VRF-2611-018', biz:'Batik Laras', owner:'Laras Pratiwi', city:'Yogyakarta', sector:'Fashion', nik:'3471055203910002', nib:'1203004567891', sent:'2 jam lalu', status:'pending', warn:'Nama usaha di NIB tertulis "CV Laras Batik Jogja", berbeda dengan nama akun.'},
+  {id:'VRF-2611-016', biz:'Tani Segar', owner:'Ujang Supriatna', city:'Garut', sector:'Pertanian', nik:'3205121108850004', nib:'0220001987654', sent:'5 jam lalu', status:'pending', warn:''},
+  {id:'VRF-2611-011', biz:'Warung Makan Bu Tini', owner:'Tini Rahayu', city:'Bandung', sector:'Makanan & minuman', nik:'3273046107790001', nib:'9120007654321', sent:'Kemarin', status:'approved', warn:''},
+  {id:'VRF-2611-007', biz:'Laundry Bersih', owner:'Hendra Gunawan', city:'Surabaya', sector:'Jasa', nik:'3578010902900006', nib:'8120000000000', sent:'2 hari lalu', status:'rejected', warn:'', reason:'NIB tidak ditemukan di OSS'}
+];}
+const REJECT_REASONS = ['NIK tidak sesuai dengan foto KTP','NIB tidak ditemukan atau tidak aktif di OSS','Nama usaha tidak sesuai dengan data NIB','Foto KTP buram atau tidak terbaca'];
+
+/* ---------------- state ---------------- */
+const SKEY = 'sokongin-demo-v1';
+function initial(){ return {
+  screen:'landing', arg:null, modal:null, errors:{},
+  ui:{panel:false, hideFab:false, view:'desktop', okBanner:true},
+  su:{role:'umkm', step:1},
+  umkm:{name:'Sari Wulandari', wa:'0812 3456 4410', biz:'Keripik Bu Sari', nik:'3273014506880003', nib:'9120001234567', ktp:true, consent:true, verif:'none', reason:'', note:'', profileDone:false, waNotif:true},
+  req:{answer:'wa', help:'once', team:2, showHelp:false, prio:{wa:'must',sheet:'must',cat:'must',doc:'must',photo:'nice'}, agree:{wa:1,sheet:1,cat:1,doc:1,photo:1}, why:{}, notify:true},
+  proj:{published:false, recReady:false, role:'r2', inv:{}, hidden:{}, filled:{r1:null,r2:null}, handover:[0,0,0,0], needOut:{}, stars:{}, completed:false},
+  vol:{ob:0, confirmed:{}, invite:'waiting', interest:{}, tasks:['done','prog','todo'], kit:[1,0,0,0], stars:{}, addedCase:false, motive:[5,4,3,2], ptab:'skills'},
+  admin:{filter:'pending', items:adminSeed(), ticks:{}},
+  notifs:[
+    {to:'vol', t:'Bu Sari mengundang Anda ke peran Operasional & data', s:'Jawab dalam 4 hari', go:'v-opp', u:1},
+    {to:'vol', t:'Proyek baru cocok dengan tujuan Anda: Tani Segar', s:'2 hari lalu', go:'v-explore', u:0},
+    {to:'vol', t:'Kami menemukan 1 keahlian baru di profil Anda. Cek sekarang.', s:'1 minggu lalu', go:'v-confirm', u:0}
+  ]
+};}
+function load(){ try{ const s = JSON.parse(localStorage.getItem(SKEY)); return s && s.umkm ? s : null; }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(state)); }catch(e){} }
+let state = load() || initial();
+state.modal = null; state.ui.mnav = false;
+
+const verified = () => state.umkm.verif === 'approved';
+const hasAccount = () => state.umkm.verif !== 'none';
+const teamDone = () => !!(state.proj.filled.r1 && state.proj.filled.r2);
+const maskNik = n => n.length===16 ? `${n.slice(0,4)} •••• •••• ${n.slice(12)}` : n;
+const maskNib = n => n.length===13 ? `${n.slice(0,4)} •••• ••${n.slice(10)}` : n;
+const fmtNik = n => n.replace(/(\d{4})(?=\d)/g,'$1 ');
+
+/* ---------------- tiny components ---------------- */
+function B(label,{go,act,arg,v='',dis=false,icon,iconR,aria}={}){
+  return `<button type="button" class="btn ${v}" ${go?`data-go="${go}"`:''} ${act?`data-act="${act}"`:''} ${arg!=null?`data-arg="${esc(arg)}"`:''} ${dis?'disabled':''} ${aria?`aria-label="${esc(aria)}"`:''}>${icon?ic(icon):''}${label?`<span>${label}</span>`:''}${iconR?ic(iconR):''}</button>`;
+}
+const pill = (t,k='',icon) => `<span class="pill ${k}">${icon?ic(icon):''}${t}</span>`;
+const ban = (k,icon,title,body='',actions='') => `<div class="ban ${k}"><span class="bi">${ic(icon)}</span><div class="bt">${title?`<h4>${title}</h4>`:''}${body?`<p class="sm">${body}</p>`:''}${actions?`<div class="row" style="margin-top:8px">${actions}</div>`:''}</div></div>`;
+const field = (label,inner,hint='',err='') => `<div class="field"><span class="lab">${label}</span>${inner}${err?`<span class="errt">${err}</span>`:hint?`<span class="hint">${hint}</span>`:''}</div>`;
+const inp = (val,{bind,ph='',type='text',cls='',id}={}) => `<input class="inp ${cls}" type="${type}" value="${esc(val)}" placeholder="${esc(ph)}" ${bind?`data-bind="${bind}"`:''} ${id?`id="${id}"`:''}>`;
+const ta = (val,{bind,rows=3,id}={}) => `<textarea class="inp" rows="${rows}" ${bind?`data-bind="${bind}"`:''} ${id?`id="${id}"`:''}>${esc(val)}</textarea>`;
+const sel = (opts,cur,id) => `<select class="inp" ${id?`id="${id}"`:''}>${opts.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('')}</select>`;
+const opt = (title,sub,on,act,arg) => `<button type="button" class="opt ${on?'on':''}" data-act="${act}" data-arg="${esc(arg)}"><span class="rd"></span><span class="ot"><b>${title}</b>${sub?`<span class="sm mut">${sub}</span>`:''}</span></button>`;
+const ck = (label,on,act,arg) => `<button type="button" class="ck ${on?'on':''}" data-act="${act}" ${arg!=null?`data-arg="${esc(arg)}"`:''}><span class="bx">${ic('check')}</span><span class="sm">${label}</span></button>`;
+const chip = (t,on,act,arg) => `<button type="button" class="chip ${on?'on':''}" ${act?`data-act="${act}"`:''} ${arg!=null?`data-arg="${esc(arg)}"`:''}>${t}</button>`;
+const meter = (l,v,k='') => `<div class="meter ${k}"><span>${l}</span><div class="bar"><i style="width:${Math.round(v*100)}%"></i></div><b>${v.toFixed(2)}</b></div>`;
+const steps = (list,idx) => `<ol class="steps" aria-label="Langkah">${list.map((s,i)=>`<li class="${i<idx?'done':i===idx?'cur':''}"><span class="l">${i+1}. ${s}</span></li>`).join('')}</ol>`;
+const kv = rows => `<dl class="kv">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+const tabs = (list,cur) => `<div class="tabs" role="tablist">${list.map(([id,l,go,c])=>`<button class="tab ${id===cur?'on':''}" ${go?`data-go="${go}"`:''}>${l}${c!=null?`<span class="c">${c}</span>`:''}</button>`).join('')}</div>`;
+const empty = (icon,title,body,actions='') => `<div class="empty"><span class="ei">${ic(icon)}</span><h3>${title}</h3><p class="mut" style="max-width:52ch">${body}</p>${actions?`<div class="row" style="justify-content:center">${actions}</div>`:''}</div>`;
+const loading = (title,sub,items,step=0.9) => `<div class="card load"><span class="pulse">${ic('zap')}</span><div class="stack t"><h2>${title}</h2><p class="mut">${sub}</p></div><ol>${items.map((t,i)=>`<li style="--dl:${(i+1)*step}s"><span class="ic"><span class="sp"></span><span class="okc">${ic('check')}</span></span>${t}</li>`).join('')}</ol></div>`;
+const chain = c => `<div class="chain"><b class="sm" style="margin-right:2px">Alasannya:</b>${c.map((k,j)=>`<span class="k ${j===0?'n':j===1?'s':''}">${k}</span>${j<c.length-1?'<span class="ar">→</span>':''}`).join('')}</div>`;
+const logo = (go='landing',tag='') => `<button class="logo" data-go="${go}" aria-label="Sokongin beranda"><span class="mk">${ic('logo')}</span>sokongin${tag?`<span class="tag">${tag}</span>`:''}</button>`;
+const stars = (key,val,act) => `<span class="stars">${[1,2,3,4,5].map(n=>`<button type="button" class="${n<=val?'on':''}" data-act="${act}" data-arg="${key}|${n}" aria-label="${n} bintang">${ic('star')}</button>`).join('')}</span>`;
+
+/* ---------------- nav bars ---------------- */
+const hamb = () => `<button class="icon-btn hamb" data-act="mnav" aria-label="Buka menu" aria-expanded="${!!state.ui.mnav}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>`;
+function drawer(items, active, {user='', foot=''}={}){
+  return `<div class="mnav ${state.ui.mnav?'open':''}" id="mnav"><div class="mnav-bg" data-act="mnav"></div><aside class="mnav-p" aria-label="Menu"><div class="mnav-h">${logo(items[0][0])}<button class="icon-btn" data-act="mnav" aria-label="Tutup menu">${ic('x')}</button></div>${user}
+  ${items.map(([id,l,i,extra,act,arg])=>`<button class="mi ${active===id?'on':''}" ${act?`data-act="${act}" data-arg="${arg}"`:`data-go="${id}"`}>${ic(i)}<span>${l}</span>${extra||''}</button>`).join('')}${foot?`<div class="mnav-f">${foot}</div>`:''}</aside></div>`;
+}
+function navPublic(active){
+  return `<header class="top"><div class="top-in wrap">${hamb()}${logo()}
+  <nav class="pub-links">
+    <button class="nl hide-n ${active==='how'?'on':''}" data-go="how">Cara kerja</button>
+    <button class="nl hide-n" data-act="signupAs" data-arg="vol">Untuk relawan</button>
+    ${B('Masuk',{go:'login',v:'ghost sm'})}${B('Daftar',{act:'signupAs',arg:'umkm',v:'pri sm'})}
+  </nav></div></header>${drawer([['landing','Beranda','home'],['how','Cara kerja & FAQ','file'],['vol','Untuk relawan','heart','', 'signupAs','vol'],['login','Masuk','user']],active||state.screen,{foot:B('Daftar sebagai UMKM',{act:'signupAs',arg:'umkm',v:'pri block'})+B('Daftar sebagai relawan',{act:'signupAs',arg:'vol',v:'block'})})}`;
+}
+function statusChip(){
+  const v = state.umkm.verif;
+  if(v==='approved') return `<span class="chip-st">${pill('Terverifikasi','ok','shield')}</span>`;
+  if(v==='rejected') return `<span class="chip-st">${pill('Perlu perbaikan data','err','alert')}</span>`;
+  if(v==='pending') return `<span class="chip-st">${pill('Menunggu verifikasi','warn','clock')}</span>`;
+  return '';
+}
+function navUmkm(active){
+  const lockOn = !verified();
+  const items = [['u-dash','Beranda','home',0],['r1','Permintaan baru','plus',1],['u-proj','Proyek saya','brief',1],['notif','Notifikasi','bell',0]];
+  const unread = state.notifs.some(n=>n.to==='umkm'&&n.u);
+  const nl = items.slice(0,3).map(([id,l,i,lk])=>`<button class="nl ${active===id?'on':''}" data-go="${id}">${ic(i)}<span>${l}</span>${lk&&lockOn?`<span class="lk" title="Terkunci sampai terverifikasi">${ic('lock')}</span>`:''}</button>`).join('');
+  return `<header class="top"><div class="top-in wrap">${hamb()}${logo('u-dash')}<nav class="nav-links">${nl}</nav>
+  <div class="top-r">${statusChip()}<button class="icon-btn" data-go="notif" aria-label="Notifikasi">${ic('bell')}${unread?'<i class="dot"></i>':''}</button><button class="ava-btn" data-go="u-status" aria-label="Akun dan status verifikasi"><span class="ava">BS</span></button></div></div></header>`
+  + drawer([['u-dash','Beranda','home'],['r1','Permintaan baru','plus',lockOn?`<span class="lk">${ic('lock')}Terkunci</span>`:''],['u-proj','Proyek saya','brief',lockOn?`<span class="lk">${ic('lock')}Terkunci</span>`:''],['notif','Notifikasi','bell',unread?`<span class="cnt-b">${state.notifs.filter(n=>n.to==='umkm'&&n.u).length}</span>`:''],['u-onboard','Profil usaha','edit'],['u-status','Akun & verifikasi','shield'],['how','Bantuan & FAQ','file']], active, {user:`<div class="mnav-u"><span class="ava">BS</span><div style="min-width:0"><b class="sm">${esc(state.umkm.name)}</b><br><span class="xs mut">${esc(state.umkm.biz)}</span><div style="margin-top:4px">${statusChip().replace('chip-st','')}</div></div></div>`, foot:B('Keluar',{go:'landing',v:'ghost block',icon:'left'})});
+}
+function tabsUmkm(active){
+  const lockOn = !verified();
+  return `<nav class="btabs">${[['u-dash','Beranda','home',0],['r1','Minta bantuan','plus',1],['u-proj','Proyek','brief',1],['notif','Notifikasi','bell',0],['u-status','Akun','user',0]].map(([id,l,i,lk])=>`<button class="${active===id?'on':''}" data-go="${id}">${ic(i)}<span>${l}</span>${lk&&lockOn?`<span class="lk">${ic('lock')}</span>`:''}</button>`).join('')}</nav>`;
+}
+function navVol(active){
+  const items = [['v-dash','Beranda','home'],['v-explore','Cari proyek','search'],['v-invites','Undangan','inbox'],['v-profile','Profil saya','user']];
+  const unread = state.notifs.some(n=>n.to==='vol'&&n.u);
+  return `<header class="top"><div class="top-in wrap">${hamb()}${logo('v-dash')}<nav class="nav-links">${items.map(([id,l,i])=>`<button class="nl ${active===id?'on':''}" data-go="${id}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>
+  <div class="top-r"><button class="icon-btn" data-go="v-notif" aria-label="Notifikasi">${ic('bell')}${unread?'<i class="dot"></i>':''}</button><span class="ava g">DP</span></div></div></header>`
+  + drawer([['v-dash','Beranda','home'],['v-explore','Cari proyek','search'],['v-invites','Undangan','inbox',state.vol.invite==='waiting'?'<span class="cnt-b">1</span>':''],['v-notif','Notifikasi','bell'],['v-work','Ruang kerja','brief'],['v-profile','Profil saya','user']], active, {user:`<div class="mnav-u"><span class="ava g">DP</span><div><b class="sm">Dimas Pratama</b><br><span class="xs mut">Relawan · Bandung</span></div></div>`, foot:B('Keluar',{go:'landing',v:'ghost block',icon:'left'})});
+}
+function tabsVol(active){
+  return `<nav class="btabs">${[['v-dash','Beranda','home'],['v-explore','Cari','search'],['v-invites','Undangan','inbox'],['v-notif','Notifikasi','bell'],['v-profile','Profil','user']].map(([id,l,i])=>`<button class="${active===id?'on':''}" data-go="${id}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>`;
+}
+function navAdmin(){
+  const n = adminItems().filter(i=>i.status==='pending').length;
+  return `<header class="top"><div class="top-in wrap">${hamb()}${logo('a-queue','Admin')}<nav class="nav-links"><button class="nl on" data-go="a-queue">${ic('shield')}<span>Verifikasi UMKM</span><span class="pill acc" style="padding:1px 8px">${n}</span></button></nav>
+  <div class="top-r"><span class="sm mut hide-n">Tim Verifikasi</span><span class="ava g">TV</span></div></div></header>`
+  + drawer([['a-queue','Verifikasi UMKM','shield',`<span class="cnt-b">${n}</span>`]], state.screen==='a-detail'?'a-queue':state.screen, {user:`<div class="mnav-u"><span class="ava g">TV</span><div><b class="sm">Tim Verifikasi</b><br><span class="xs mut">Admin Sokongin</span></div></div>`, foot:B('Keluar',{go:'landing',v:'ghost block',icon:'left'})});
+}
+const footer = () => `<footer class="ft"><div class="wrap row between"><span>© 2026 Sokongin · STACK 2026 · GDGoC ITB</span><span class="row" style="gap:16px"><span>Tentang</span><span>Privasi</span><span>Syarat</span><span>Kontak</span></span></div></footer>`;
+
+/* locked wrapper: shows the real screen blurred behind a lock card */
+function locked(title, inner){
+  const v = state.umkm.verif;
+  let card;
+  if(v==='none'){
+    card = `<span class="lock-ic">${ic('user')}</span><h3>Masuk atau daftar dulu</h3><p class="mut">Fitur ini untuk pemilik usaha yang sudah punya akun Sokongin.</p><div class="row">${B('Daftar sebagai UMKM',{act:'signupAs',arg:'umkm',v:'pri'})}${B('Masuk',{go:'login'})}</div>`;
+  } else if(v==='rejected'){
+    card = `<span class="lock-ic" style="background:var(--err-soft);color:var(--err)">${ic('alert')}</span><h3>${title} masih terkunci</h3><p class="mut">Verifikasi akun Anda belum berhasil: <b>${esc(state.umkm.reason)}</b>. Perbaiki data, lalu kirim ulang.</p><div class="row">${B('Perbaiki data usaha',{go:'u-legal',v:'pri'})}${B('Lihat status',{go:'u-status'})}</div>`;
+  } else {
+    card = `<span class="lock-ic">${ic('lock')}</span><h3>${title} terbuka setelah akun terverifikasi</h3><p class="mut">Tim Sokongin sedang memeriksa NIK dan NIB Anda. Biasanya selesai dalam 1×24 jam, dan kami kabari lewat WhatsApp.</p>${state.umkm.profileDone?'':`<p class="sm">Sambil menunggu, Anda bisa melengkapi profil usaha.</p>`}<div class="row">${state.umkm.profileDone?B('Lihat status verifikasi',{go:'u-status',v:'pri'}):B('Lengkapi profil usaha',{go:'u-onboard',v:'pri'})+B('Lihat status',{go:'u-status'})}</div>`;
+  }
+  return `<div class="locked"><div class="blur" aria-hidden="true" inert>${inner}</div><div class="over"><div class="lock-card">${card}</div></div></div>`;
+}
+function umkmPage(active, title, body, {gate=false, width='', wantAccount=true}={}){
+  const inner = typeof body==='function' ? body() : body;
+  let content = inner;
+  if(gate && !verified()) content = locked(title, inner);
+  else if(wantAccount && !hasAccount()) content = locked(title, inner);
+  return navUmkm(active) + `<main class="wrap page ${width}">${content}</main>` ;
+}
+
+/* ============================================================
+   SCREENS
+   ============================================================ */
+const S = {};
+const def = (id, o) => { S[id] = o; };
+
+/* ---------- PUBLIC ---------- */
+def('landing',{t:'Beranda',g:'Publik',pitch:'Mulai dari masalah, bukan istilah teknis. Tunjukkan bahwa UMKM tidak perlu tahu "skill" apa yang dibutuhkan.',r:()=>`${navPublic()}
+<section class="hero"><div class="wrap hero-in">
+  <div class="stack l">
+    <span class="eyebrow">Bantuan teknologi gratis untuk UMKM Indonesia</span>
+    <h1>Ceritakan kendala usaha Anda. Kami carikan <em>relawan yang bisa membereskannya.</em></h1>
+    <p class="sub">Tidak perlu tahu istilah teknis. AI Sokongin menerjemahkan cerita Anda jadi kebutuhan yang jelas, lalu mencocokkan relawan yang mampu dan mau membantu.</p>
+    <div class="row">${B('Saya pemilik usaha (UMKM)',{act:'signupAs',arg:'umkm',v:'pri lg',iconR:'right'})}${B('Saya relawan teknologi',{act:'signupAs',arg:'vol',v:'lg'})}</div>
+    <div class="trust"><span>${ic('shield')}UMKM terverifikasi NIK & NIB</span><span>${ic('heart')}Gratis untuk UMKM</span><span>${ic('users')}Cocok dua arah</span></div>
+  </div>
+  <div class="illus" aria-label="Contoh rekomendasi">
+    <div class="row between"><span class="eyebrow">Contoh rekomendasi</span>${pill('Sangat cocok dua arah','ok')}</div>
+    <div class="row" style="flex-wrap:nowrap"><span class="ava lg g">DP</span><div style="flex:1;min-width:0"><h3>Dimas Pratama</h3><p class="sm mut">Relawan · Bandung · 10 jam/minggu</p></div><div class="ring" style="--v:.83"><span>83</span></div></div>
+    <div class="facets"><div class="stack t"><b class="sm">Cocok dengan kebutuhan Anda</b>${meter('Keahlian',.91)}${meter('Tugas serupa',.80)}${meter('Usaha serupa',.60)}</div><div class="stack t"><b class="sm">Minat relawan</b>${meter('Sesuai tujuan',.85,'acc')}<p class="xs mut">Ingin berkembang di dasbor & otomatisasi.</p></div></div>
+    ${chain(['N3 Pesanan tercatat otomatis','otomatisasi spreadsheet','Sistem pesanan katering (2025)'])}
+  </div>
+</div></section>
+<section class="sec alt"><div class="wrap stack l">
+  <div class="stack t"><span class="eyebrow">Cara kerja</span><h2>Dua sisi, satu kecocokan</h2><p class="mut">Kecocokan baru terjadi kalau UMKM dan relawan sama-sama setuju.</p></div>
+  <div class="grid2">
+    <div class="card pad-l"><h3>Untuk pemilik usaha</h3><ol class="jr"><li><span><b>Daftar dengan NIK & NIB.</b> <span class="mut">Sambil diverifikasi, lengkapi profil usaha.</span></span></li><li><span><b>Ceritakan masalah</b> <span class="mut">dengan bahasa sehari-hari.</span></span></li><li><span><b>Jawab maksimal 3 pertanyaan singkat.</b></span></li><li><span><b>Cek kebutuhan</b> <span class="mut">yang kami simpulkan, lalu undang relawan.</span></span></li><li><span><b>Sistem dibuat dan diserahterimakan.</b></span></li></ol></div>
+    <div class="card pad-l"><h3>Untuk relawan</h3><ol class="jr acc"><li><span><b>Tambahkan pengalaman & proyek.</b></span></li><li><span><b>Konfirmasi keahlian</b> <span class="mut">yang kami temukan beserta buktinya.</span></span></li><li><span><b>Ceritakan tujuan</b> <span class="mut">dan keahlian yang ingin dipelajari.</span></span></li><li><span><b>Terima undangan</b> <span class="mut">yang cocok dengan Anda.</span></span></li><li><span><b>Dapat sertifikat & studi kasus</b> <span class="mut">untuk portofolio.</span></span></li></ol></div>
+  </div>
+</div></section>
+<section class="sec"><div class="wrap grid3">
+  <div class="stack t"><span class="eyebrow">Transparan</span><h3>Setiap rekomendasi ada alasannya</h3><p class="mut">Kebutuhan → keahlian → bukti dari proyek nyata relawan. Bukan skor misterius.</p></div>
+  <div class="stack t"><span class="eyebrow">Aman</span><h3>Usaha nyata, relawan tenang</h3><p class="mut">Setiap akun UMKM diperiksa NIK dan NIB-nya oleh tim Sokongin sebelum bisa mengundang relawan.</p></div>
+  <div class="stack t"><span class="eyebrow">Tuntas</span><h3>Diserahterimakan sampai bisa jalan sendiri</h3><p class="mut">Proyek sekali pasang selalu berakhir dengan panduan dan pelatihan untuk pemilik.</p></div>
+</div></section>
+${footer()}`});
+
+def('how',{t:'Cara kerja & FAQ',g:'Publik',pitch:'Jawab keberatan umum: biaya, data pribadi, dan kenapa perlu NIK/NIB.',r:()=>`${navPublic('how')}<main class="wrap page mid">
+<div class="stack t"><span class="eyebrow">Cara kerja</span><h1 style="font-size:38px">Bagaimana Sokongin mencocokkan orang</h1></div>
+<div class="grid2">
+  <div class="card"><h3>Perjalanan pemilik usaha</h3><ol class="jr">${['Daftar dengan NIK & NIB, lalu isi profil usaha','Tunggu verifikasi admin (± 1×24 jam)','Tulis masalah Anda','Kami pecah jadi kebutuhan yang spesifik','Anda konfirmasi keahlian yang dibutuhkan','Kami rekomendasikan tim, lengkap dengan alasan','Relawan menerima, membangun, dan menyerahterimakan'].map(s=>`<li><span>${s}</span></li>`).join('')}</ol></div>
+  <div class="card"><h3>Perjalanan relawan</h3><ol class="jr acc">${['Tambahkan pengalaman dan portofolio','Kami temukan keahlian beserta buktinya','Anda konfirmasi atau koreksi','Ceritakan apa yang ingin Anda pelajari','Terima atau tolak undangan','Selesaikan, dapat sertifikat dan studi kasus'].map(s=>`<li><span>${s}</span></li>`).join('')}</ol></div>
+</div>
+<h2>Pertanyaan yang sering diajukan</h2>
+<div class="stack">${[
+ ['Apakah saya perlu paham istilah teknis?','Tidak. Ceritakan masalahnya, kami yang menyimpulkan keahlian yang dibutuhkan.'],
+ ['Kenapa harus mengisi NIK dan NIB?','Supaya relawan yakin mereka membantu usaha yang nyata. NIK dan NIB hanya dilihat oleh tim verifikasi Sokongin, tidak ditampilkan ke relawan.'],
+ ['Apa yang bisa saya lakukan selama menunggu verifikasi?','Anda bisa melengkapi profil usaha dan mengatur notifikasi. Membuat permintaan bantuan dan mengundang relawan terbuka setelah akun terverifikasi.'],
+ ['Apakah gratis?','Ya, gratis untuk UMKM. Relawan menyumbangkan waktunya.'],
+ ['Bagaimana kecocokan ditentukan?','Ada dua pemeriksaan: apakah relawan bisa mengerjakannya, dan apakah relawan mau. Keduanya harus tinggi.'],
+ ['Siapa yang bisa melihat nomor WhatsApp saya?','Nomor Anda baru dibagikan setelah relawan menerima undangan.']
+].map(([q,a],i)=>`<details class="faq" ${i===1?'open':''}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+<div class="row">${B('Mulai sebagai UMKM',{act:'signupAs',arg:'umkm',v:'pri'})}${B('Mulai sebagai relawan',{act:'signupAs',arg:'vol'})}</div>
+</main>${footer()}`});
+
+def('signup',{t:'Daftar akun',g:'Publik',pitch:'UMKM mendaftar dengan nomor WhatsApp, lalu mengisi NIK & NIB. Tunjukkan validasi digit langsung.',r:()=>{
+  const su = state.su, u = state.umkm, e = state.errors, isU = su.role==='umkm';
+  const list = isU ? ['Akun','Data usaha','Kode verifikasi'] : ['Akun','Kode verifikasi'];
+  const idx = isU ? su.step-1 : (su.step===3?1:0);
+  let body = '';
+  if(su.step===1){
+    body = `<div class="stack t"><h2>Buat akun Sokongin</h2><p class="mut">Saya bergabung sebagai</p></div>
+    <div class="grid2">${opt('Pemilik usaha (UMKM)','Saya butuh bantuan teknologi',isU,'suRole','umkm')}${opt('Relawan teknologi','Saya ingin membantu',!isU,'suRole','vol')}</div>
+    ${B('Lanjut dengan Google',{v:'block',act:'suNext'})}
+    <div class="row" style="gap:12px"><div class="divider" style="flex:1"></div><span class="xs mut">atau</span><div class="divider" style="flex:1"></div></div>
+    ${isU ? field('Nama lengkap (sesuai KTP)', inp(u.name,{bind:'umkm.name',id:'su-name'})) + field('Nomor WhatsApp', inp(u.wa,{bind:'umkm.wa',id:'su-wa',type:'tel'}), 'Kode verifikasi dikirim ke nomor ini.')
+          : field('Nama lengkap', inp('Dimas Pratama',{id:'su-vname'})) + field('Email', inp('dimas.pratama@contoh.id',{id:'su-email',type:'email'}), 'Kode verifikasi dikirim ke email ini.')}
+    ${field('Kata sandi', inp('rahasia123',{type:'password',id:'su-pw'}), 'Minimal 8 karakter')}
+    ${ck('Saya setuju dengan Syarat & Kebijakan Privasi',true,'ckToggle')}
+    ${B(isU?'Lanjut: data usaha':'Buat akun',{v:'pri block lg',act:'suNext',iconR:'right'})}
+    <p class="sm mut" style="text-align:center">Sudah punya akun? <button class="link" data-go="login">Masuk</button></p>`;
+  } else if(su.step===2){
+    body = legalForm('suSubmitLegal','Lanjut: kode verifikasi');
+  } else {
+    body = `<div class="stack t"><h2>Masukkan 6 digit kode</h2><p class="mut">Dikirim ke ${isU?'WhatsApp '+esc(u.wa):'email dimas.pratama@contoh.id'} · <button class="link" data-act="suBack">Ubah</button></p></div>
+    <div class="otp">${['4','8','1','0','2','6'].map((d,i)=>`<input inputmode="numeric" maxlength="1" value="${d}" aria-label="Digit ${i+1}" id="otp-${i}">`).join('')}</div>
+    <p class="sm mut">Kirim ulang kode dalam 0:42</p>
+    ${B('Verifikasi',{v:'pri block lg',act:'suOtp'})}`;
+  }
+  return `${navPublic()}<main class="wrap page" style="max-width:560px">${steps(list,idx)}<div class="card pad-l">${body}</div>
+  ${isU&&su.step===2?`<p class="xs mut" style="text-align:center">NIK & NIB pada demo ini adalah contoh fiktif.</p>`:''}</main>`;
+}});
+
+function legalForm(act, cta){
+  const u = state.umkm, e = state.errors;
+  const nikOk = /^\d{16}$/.test(u.nik), nibOk = /^\d{13}$/.test(u.nib);
+  return `<div class="stack t"><h2>Data legalitas usaha</h2><p class="mut">Kami memeriksa data ini agar relawan yakin bekerja dengan usaha yang nyata. Hanya tim verifikasi Sokongin yang bisa melihatnya.</p></div>
+  ${field('Nama usaha', inp(u.biz,{bind:'umkm.biz',id:'lg-biz'}), 'Sesuai yang tercatat di NIB')}
+  ${field('NIK pemilik', `<div class="inp-wrap"><input class="inp mono-in ${e.nik?'bad':''}" id="lg-nik" inputmode="numeric" maxlength="16" value="${esc(u.nik)}" data-bind="umkm.nik" data-count="16"><span class="cnt ${nikOk?'full':''}">${u.nik.length}/16</span></div>`, 'Nomor Induk Kependudukan, 16 digit, ada di KTP Anda.', e.nik)}
+  ${field('NIB (Nomor Induk Berusaha)', `<div class="inp-wrap"><input class="inp mono-in ${e.nib?'bad':''}" id="lg-nib" inputmode="numeric" maxlength="13" value="${esc(u.nib)}" data-bind="umkm.nib" data-count="13"><span class="cnt ${nibOk?'full':''}">${u.nib.length}/13</span></div>`, 'Nomor 13 digit dari OSS (oss.go.id). Belum punya? Pembuatan NIB untuk usaha mikro gratis di OSS.', e.nib)}
+  ${field('Foto KTP', u.ktp ? `<div class="drop"><span class="thumb"></span><div style="flex:1;min-width:0"><b class="sm">ktp_sari_wulandari.jpg</b><p class="xs mut">1,2 MB · terunggah</p></div>${B('Ganti',{v:'sm ghost',act:'noop'})}</div>` : `<button type="button" class="drop" data-act="ktpUp" style="cursor:pointer;width:100%">${ic('upload')}<span class="sm"><b>Unggah foto KTP</b><br><span class="mut">JPG/PNG, maks. 5 MB</span></span></button>`, '', e.ktp)}
+  ${ck('Saya menyatakan data ini benar dan setuju diperiksa oleh tim Sokongin.', u.consent, 'toggleConsent')}
+  ${e.consent?`<span class="errt sm">${e.consent}</span>`:''}
+  ${B(cta,{v:'pri block lg',act,iconR:'right'})}`;
+}
+
+def('login',{t:'Masuk',g:'Publik',pitch:'Pakai tombol "Masuk cepat" untuk berpindah peran saat demo.',r:()=>`${navPublic()}<main class="wrap page" style="max-width:520px"><div class="card pad-l">
+<h2>Masuk</h2>${B('Lanjut dengan Google',{v:'block',act:'loginUmkm'})}
+${field('Nomor WhatsApp atau email', inp('0812 3456 4410',{id:'li-id'}))}${field('Kata sandi', inp('rahasia123',{type:'password',id:'li-pw'}))}
+<div class="row between">${ck('Biarkan saya tetap masuk',true,'ckToggle')}<button class="link sm">Lupa kata sandi?</button></div>
+${B('Masuk',{v:'pri block lg',act:'loginUmkm'})}
+<div class="divider"></div>
+<div class="stack t"><span class="xs mut b">MASUK CEPAT (DEMO)</span><div class="row">${B('Bu Sari · UMKM',{v:'sm',act:'loginUmkm'})}${B('Dimas · Relawan',{v:'sm',act:'loginVol'})}${B('Admin Sokongin',{v:'sm',act:'loginAdmin'})}</div></div>
+</div></main>`});
+
+/* ---------- BUSINESS OWNER ---------- */
+def('u-submitted',{t:'Pendaftaran terkirim',g:'Pemilik usaha',pitch:'Akun langsung jadi, tapi status "Menunggu verifikasi". Pemilik bisa lanjut onboarding sambil menunggu.',r:()=>umkmPage('u-dash','Status',()=>`
+<div class="card pad-l narrow" style="margin:0 auto;width:100%;align-items:flex-start">
+  <span class="lock-ic" style="background:var(--ok-soft);color:var(--ok)">${ic('check')}</span>
+  <h2>Akun berhasil dibuat</h2>
+  <p class="mut">Data usaha <b>${esc(state.umkm.biz)}</b> sudah kami terima dan sedang diperiksa tim Sokongin. Biasanya selesai dalam <b>1×24 jam</b>. Kami kabari lewat WhatsApp ${esc(state.umkm.wa)}.</p>
+  ${verifTimeline()}
+  <div class="ban info" style="width:100%"><span class="bi">${ic('zap')}</span><div class="bt"><h4>Sambil menunggu, isi profil usaha</h4><p class="sm mut">Butuh sekitar 2 menit. Profil ini dipakai otomatis setiap kali Anda meminta bantuan.</p></div></div>
+  <div class="row">${B('Isi profil usaha',{go:'u-onboard',v:'pri lg',iconR:'right'})}${B('Ke beranda',{go:'u-dash',v:'ghost'})}</div>
+</div>`,{width:'narrow'})});
+
+function verifTimeline(){
+  const v = state.umkm.verif;
+  const st = [
+    ['Akun dibuat','Nomor WhatsApp terverifikasi','done'],
+    ['Data usaha dikirim','NIK, NIB, dan foto KTP','done'],
+    ['Diperiksa tim Sokongin', v==='pending'?'Sedang berjalan · biasanya ≤ 1×24 jam': v==='rejected'?'Ada data yang perlu diperbaiki':'Selesai diperiksa', v==='pending'?'cur':v==='rejected'?'bad':'done'],
+    ['Akun terverifikasi', v==='approved'?'Semua fitur terbuka':'Semua fitur terbuka setelah tahap ini', v==='approved'?'done':'']
+  ];
+  return `<ol class="tl" style="width:100%">${st.map(([t,s,k])=>`<li class="${k}"><span class="d">${k==='done'?ic('check'):k==='cur'?ic('clock'):k==='bad'?ic('x'):''}</span><span class="tt"><b>${t}</b><span class="sm mut">${s}</span></span></li>`).join('')}</ol>`;
+}
+
+def('u-legal',{t:'Perbaiki data usaha',g:'Pemilik usaha',pitch:'Jika ditolak, pemilik memperbaiki data dan mengirim ulang tanpa membuat akun baru.',r:()=>umkmPage('u-status','Data usaha',()=>`
+${state.umkm.verif==='rejected'?ban('err','alert','Alasan dari tim verifikasi',esc(state.umkm.reason)+(state.umkm.note?` · "${esc(state.umkm.note)}"`:'')):''}
+<div class="card pad-l">${legalForm('resubmitLegal','Kirim ulang untuk diverifikasi')}</div>`,{width:'narrow'})});
+
+def('u-status',{t:'Status verifikasi',g:'Pemilik usaha',pitch:'Satu tempat untuk melihat status, data yang dikirim (disamarkan), dan fitur apa yang terkunci.',r:()=>umkmPage('u-status','Status',()=>{
+  const u = state.umkm, v = u.verif;
+  const head = v==='approved' ? ban('ok','shield','Akun Anda terverifikasi','Semua fitur Sokongin sudah terbuka. Anda bisa meminta bantuan dan mengundang relawan.',B('Minta bantuan sekarang',{go:'r1',v:'pri sm'}))
+    : v==='rejected' ? ban('err','alert','Verifikasi belum berhasil',`Alasan: <b>${esc(u.reason)}</b>${u.note?` · "${esc(u.note)}"`:''}`,B('Perbaiki data',{go:'u-legal',v:'pri sm'}))
+    : ban('warn','clock','Sedang diverifikasi','Tim Sokongin sedang memeriksa NIK dan NIB Anda. Biasanya selesai dalam 1×24 jam.');
+  return `<div class="stack t"><h2>Akun & verifikasi</h2><p class="mut">${esc(u.name)} · ${esc(u.wa)}</p></div>${head}
+  <div class="side"><div class="card"><h3>Data yang Anda kirim</h3>${kv([['Nama usaha',esc(u.biz)],['Pemilik',esc(u.name)],['NIK',`<span class="mono">${maskNik(u.nik)}</span>`],['NIB',`<span class="mono">${maskNib(u.nib)}</span>`],['Foto KTP','ktp_sari_wulandari.jpg']])}<p class="xs mut">NIK dan NIB tidak pernah ditampilkan ke relawan.</p></div>
+  <div class="card"><h3>Progres</h3>${verifTimeline()}</div></div>
+  <div class="card"><h3>Yang bisa Anda lakukan</h3><div class="grid2">
+    <div class="stack t"><b class="sm" style="color:var(--ok)">Sudah bisa sekarang</b>${['Melengkapi profil usaha','Mengatur notifikasi WhatsApp','Membaca cara kerja & FAQ'].map(t=>`<span class="row sm" style="gap:8px">${ic('check')}${t}</span>`).join('')}</div>
+    <div class="stack t"><b class="sm" style="color:${v==='approved'?'var(--ok)':'var(--accent-ink)'}">${v==='approved'?'Sudah terbuka':'Terbuka setelah terverifikasi'}</b>${['Meminta bantuan (permintaan baru)','Melihat rekomendasi relawan','Mengundang relawan & ruang kerja'].map(t=>`<span class="row sm" style="gap:8px">${v==='approved'?ic('check'):ic('lock')}${t}</span>`).join('')}</div>
+  </div></div>`;
+},{width:'mid'})});
+
+def('u-onboard',{t:'Profil usaha',g:'Pemilik usaha',pitch:'Onboarding boleh diisi saat akun masih diverifikasi. Data ini jadi konteks proyek untuk pencocokan.',r:()=>umkmPage('u-dash','Profil usaha',()=>`
+${state.umkm.verif==='pending'?ban('warn','clock','Akun Anda sedang diverifikasi','Tidak apa-apa, profil usaha bisa diisi sekarang.'):''}
+<div class="card pad-l"><div class="stack t"><h2>Ceritakan tentang usaha Anda</h2><p class="mut">Sekitar 2 menit. Bisa diubah kapan saja.</p></div>
+${field('Nama usaha', inp(state.umkm.biz,{bind:'umkm.biz',id:'ob-biz'}))}
+<div class="grid2">${field('Jenis usaha', sel(['Makanan & minuman','Fashion','Kerajinan','Jasa','Pertanian','Lainnya'],'Makanan & minuman','ob-type'), 'Menjadi bidang proyek')}${field('Kota', sel(['Bandung','Jakarta','Yogyakarta','Surabaya','Garut'],'Bandung','ob-city'))}</div>
+${field('Deskripsi singkat', ta('Usaha keripik singkong rumahan, jualan lewat WhatsApp dan titip jual di warung.',{id:'ob-desc'}))}
+<div class="grid2">${field('Jumlah orang yang bekerja', sel(['Saya sendiri','Saya + 1 pembantu','3–5 orang','Lebih dari 5'],'Saya + 1 pembantu','ob-ppl'))}${field('Pesanan per hari (kira-kira)', sel(['Kurang dari 10','10–50','50–200','Lebih dari 200'],'10–50','ob-ord'), 'Memberi gambaran skala usaha ke relawan')}</div>
+${field('Di mana Anda berjualan sekarang?', `<div class="row">${['WhatsApp','Titip di warung','Instagram','Shopee/Tokopedia','Website sendiri'].map((c,i)=>chip(c,i<2,'chipToggle')).join('')}</div>`)}
+${field('Perangkat yang dipakai untuk usaha', `<div class="row">${['HP Android','Laptop','Tablet'].map((c,i)=>chip(c,i===0,'chipToggle')).join('')}</div>`, 'Kalau hanya HP, relawan wajib membuat solusi yang nyaman dipakai di HP.')}
+<div class="row end">${B('Simpan & lanjutkan',{act:'saveProfile',v:'pri lg'})}</div></div>`,{width:'narrow'})});
+
+def('u-dash',{t:'Beranda UMKM',g:'Pemilik usaha',pitch:'Bandingkan beranda saat "Menunggu" (fitur terkunci) dan "Terverifikasi" (terbuka). Ubah status lewat panel ini atau dari Admin.',r:()=>umkmPage('u-dash','Beranda',()=>{
+  const u = state.umkm, v = u.verif, p = state.proj;
+  const hello = `<div class="row between"><div class="stack t"><span class="sm mut">${esc(u.biz)}</span><h2>Selamat datang, Bu Sari</h2></div>${v==='approved'?B('Ceritakan masalah baru',{go:'r1',v:'pri',icon:'plus'}):`<span class="lock-mini">${ic('lock')}Permintaan baru terkunci</span>`}</div>`;
+  if(v!=='approved'){
+    const todo = [
+      [u.profileDone,'Lengkapi profil usaha','Dipakai otomatis untuk setiap permintaan','u-onboard'],
+      [u.waNotif,'Aktifkan notifikasi WhatsApp','Supaya hasil verifikasi langsung sampai','u-status'],
+      [false,'Pelajari cara kerja Sokongin','3 menit membaca','how']
+    ];
+    const done = todo.filter(t=>t[0]).length;
+    return `${hello}
+    ${v==='rejected'?ban('err','alert','Verifikasi belum berhasil',`Alasan: <b>${esc(u.reason)}</b>. Perbaiki data lalu kirim ulang.`,B('Perbaiki data',{go:'u-legal',v:'pri sm'})):ban('warn','clock','Akun Anda sedang diverifikasi','Tim Sokongin memeriksa NIK dan NIB Anda. Biasanya selesai dalam 1×24 jam, kami kabari lewat WhatsApp. Fitur permintaan bantuan terbuka setelahnya.',B('Lihat status',{go:'u-status',v:'sm'}))}
+    <div class="side">
+      <div class="card"><div class="row between"><h3>Sambil menunggu</h3><span class="sm mut tnum">${done}/3 selesai</span></div>
+      ${todo.map(([d,t,s,g])=>`<button class="card click flat" style="flex-direction:row;align-items:center;gap:14px;padding:14px;text-align:left;width:100%" data-go="${g}"><span class="lock-ic" style="width:36px;height:36px;border-radius:10px;${d?'background:var(--ok-soft);color:var(--ok)':'background:var(--surface);color:var(--muted)'}">${d?ic('check'):ic('right')}</span><span style="flex:1;min-width:0"><b class="sm">${t}</b><br><span class="xs mut">${s}</span></span>${d?pill('Selesai','ok'):''}</button>`).join('')}</div>
+      <div class="card"><h3>Status verifikasi</h3>${verifTimeline()}</div>
+    </div>
+    <div class="grid2">
+      <div class="card feat lockedf"><div class="row between"><h3>Ceritakan masalah usaha</h3><span class="lock-mini">${ic('lock')}Terkunci</span></div><p class="mut sm">Tulis kendala Anda dengan bahasa sehari-hari. AI kami menyimpulkan bantuan seperti apa yang dibutuhkan.</p>${B('Mulai',{go:'r1',v:'sm',dis:false,icon:'lock'})}</div>
+      <div class="card feat lockedf"><div class="row between"><h3>Rekomendasi relawan</h3><span class="lock-mini">${ic('lock')}Terkunci</span></div><p class="mut sm">Relawan yang cocok, lengkap dengan alasan dan bukti dari proyek mereka.</p>${B('Lihat',{go:'u-rec',v:'sm',icon:'lock'})}</div>
+    </div>`;
+  }
+  const okb = state.ui.okBanner ? ban('ok','shield','Akun Anda sudah terverifikasi','Semua fitur Sokongin terbuka. Yuk mulai ceritakan masalah usaha Anda.',B('Tutup',{act:'hideOk',v:'sm ghost'})) : '';
+  if(!p.published){
+    return `${hello}${okb}<div class="card">${empty('zap','Apa yang memperlambat usaha Anda?','Ceritakan dengan bahasa sehari-hari, seperti bercerita ke teman. Kami yang menyimpulkan bantuan teknologi seperti apa yang Anda butuhkan.',B('Ceritakan masalah saya',{go:'r1',v:'pri lg',iconR:'right'}))}</div>
+    <div class="card"><h3>Riwayat</h3><div class="row between"><div><b>Daftar harga di Google Sheets</b><p class="sm mut">Selesai Agustus 2026 · dinilai 5/5</p></div>${pill('Selesai','ok')}</div></div>`;
+  }
+  const actions = [];
+  Object.entries(p.inv).forEach(([n,i])=>{ if(i.status==='accepted') actions.push(`<div class="row between"><span class="sm"><b>${n}</b> menerima undangan untuk ${ROLES[i.role].name}</span>${B('Lihat tim',{go:'u-work',v:'sm'})}</div>`); if(i.status==='declined') actions.push(`<div class="row between"><span class="sm"><b>${n}</b> menolak ${ROLES[i.role].name}. Kandidat berikutnya sudah siap.</span>${B('Pilih lagi',{go:'u-rec',act:'setRole',arg:i.role,v:'sm'})}</div>`); });
+  return `${hello}${okb}
+  ${actions.length&&!p.completed?`<div class="card hl"><h3>Perlu tindakan Anda</h3>${actions.slice(-3).join('<div class="divider"></div>')}</div>`:''}
+  <h3>Permintaan saya</h3>
+  <button class="card click" data-go="u-proj" style="text-align:left;width:100%"><div class="row between"><h3>Pemesanan online & peringatan stok</h3>${projPill()}</div><p class="sm mut">Sekali pasang · 2 relawan · dipublikasikan hari ini</p><div class="row sm">${['r1','r2'].map(r=>`<span class="pill ${p.filled[r]?'ok':''}">${ROLES[r].name}: ${p.filled[r]?'✓ '+p.filled[r].split(' ')[0]:roleState(r)}</span>`).join('')}</div></button>
+  <div class="card"><div class="row between"><div><b>Daftar harga di Google Sheets</b><p class="sm mut">Selesai Agustus 2026 · dinilai 5/5</p></div>${pill('Selesai','ok')}</div></div>`;
+},{})});
+
+function roleState(r){ const p=state.proj; const inv=Object.values(p.inv).filter(i=>i.role===r&&i.status==='sent').length; return inv?`${inv} undangan menunggu`:'belum terisi'; }
+function projPill(){ const p=state.proj; if(p.completed) return pill('Selesai','ok'); if(teamDone()) return pill('Sedang dikerjakan','brand'); return pill('Tim sedang dibentuk','acc'); }
+
+/* new request wizard */
+const NEWSTEPS = ['Ceritakan','Pertanyaan','Cek kebutuhan','Tim & peran','Publikasikan'];
+def('r1',{t:'Permintaan · Ceritakan',g:'Pemilik usaha',pitch:'Pemilik tidak pernah mengetik "skill". Cukup cerita masalah dan pilih jenis bantuan.',r:()=>umkmPage('r1','Permintaan baru',()=>`${steps(NEWSTEPS,0)}
+<div class="card pad-l"><h2>Apa yang ingin Anda perbaiki?</h2>
+${field('Tentang usaha Anda', ta('Usaha keripik singkong rumahan, jualan lewat WhatsApp dan titip jual di warung. Omzet naik tapi saya kewalahan.',{id:'r1-about'}), 'Diambil dari profil usaha. Ubah kalau perlu.')}
+${field('Apa yang ingin diubah?', ta('Pembeli bisa lihat produk dan pesan sendiri. Saya tidak mau salah catat pesanan lagi. Stok bahan baku sering tiba-tiba habis.',{id:'r1-needs',rows:4}), 'Tulis dengan bahasa Anda sendiri. Tidak perlu istilah teknis.')}
+<div class="row"><span class="sm mut">Contoh:</span>${chip('Pelanggan terus menanyakan daftar harga',false,'noop')}${chip('Saya lupa siapa yang sudah bayar',false,'noop')}${chip('Ingin lebih banyak pembeli dari Instagram',false,'noop')}</div>
+${field('Bantuan seperti apa?', `<div class="grid2">${opt('Sekali pasang','Relawan membuat, mengajari Anda, lalu selesai',state.req.help==='once','reqHelp','once')}${opt('Bantuan berkelanjutan','Pendampingan selama beberapa bulan',state.req.help==='long','reqHelp','long')}</div>`)}
+<div class="grid2">${field('Berapa relawan?', `<div class="row"><span class="stepper"><button data-act="team" data-arg="-1" aria-label="Kurangi">−</button><span class="tnum">${state.req.team}</span><button data-act="team" data-arg="1" aria-label="Tambah">+</button></span><span class="sm mut">Tidak yakin? Kami sarankan nanti</span></div>`)}${field('Cara kerja', sel(['Online saja','Boleh tatap muka di Bandung','Keduanya'],'Online saja','r1-mode'))}</div>
+<div class="grid2">${field('Kapan bisa mulai?', sel(['Dalam 2 minggu','Bulan depan','Fleksibel'],'Dalam 2 minggu','r1-start'))}${field('Berapa lama?', sel(['Sekitar 2 minggu','Sekitar 4 minggu','Sekitar 2 bulan'],'Sekitar 4 minggu','r1-dur'))}</div>
+<div class="row end">${B('Simpan draf',{v:'ghost',act:'toast',arg:'Draf disimpan'})}${B('Lanjut: biar AI membaca',{go:'r-analyze',v:'pri lg',icon:'zap'})}</div></div>`,{gate:true,width:'narrow'})});
+
+def('r-analyze',{t:'Permintaan · AI membaca',g:'Pemilik usaha',pitch:'AI memecah cerita jadi kebutuhan spesifik, lalu mencari keahlian untuk tiap kebutuhan.',r:()=>umkmPage('r1','Permintaan baru',()=>`${steps(NEWSTEPS,0)}${loading('Membaca permintaan Anda…','Biasanya kurang dari 20 detik. Boleh tinggalkan halaman ini, kami kabari kalau sudah siap.',['Membaca deskripsi Anda','Memecahnya jadi kebutuhan yang spesifik','Mengecek apakah ada yang kurang jelas','Mencari keahlian untuk tiap kebutuhan'],.7)}`,{gate:true,width:'narrow'}), enter:()=>after(3400,'r-analyze',()=>go('r2'))});
+
+def('r2',{t:'Permintaan · Pertanyaan singkat',g:'Pemilik usaha',pitch:'AI hanya bertanya kalau jawabannya mengubah keahlian yang dicari. Maksimal 3 pertanyaan.',r:()=>umkmPage('r1','Permintaan baru',()=>{
+  const a = state.req.answer;
+  return `${steps(NEWSTEPS,1)}<div class="card pad-l"><div class="stack t"><span class="eyebrow">1 pertanyaan singkat</span><h2>Bagaimana pembeli sebaiknya memesan?</h2><p class="sm mut">Tentang kalimat Anda: "Pembeli bisa … pesan sendiri". Jawaban ini mengubah relawan yang kami cari.</p></div>
+  <div class="stack">${opt('Tetap lewat WhatsApp, tapi lebih rapi','Balasan otomatis, tautan katalog produk, template pesanan',a==='wa','reqAns','wa')}${opt('Lewat halaman toko online sendiri','Halaman web dengan keranjang dan pembayaran',a==='web','reqAns','web')}${opt('Saya belum yakin, bantu saya memilih','Kami tunjukkan kelebihan dan kekurangan masing-masing',a==='unsure','reqAns','unsure')}</div>
+  ${a==='unsure'?`<div class="grid2"><div class="card flat"><h4>WhatsApp, lebih rapi</h4><p class="sm">+ Pembeli sudah terbiasa<br>+ Cukup dari HP<br>+ Tanpa biaya bulanan<br><span class="mut">− Tetap satu chat per pesanan</span></p>${B('Pilih ini',{act:'reqAns',arg:'wa',v:'sm pri'})}</div><div class="card flat"><h4>Toko online sendiri</h4><p class="sm">+ Pembeli bisa pesan kapan saja<br>+ Pembayaran bisa otomatis<br><span class="mut">− Perlu hosting, mungkin berbayar<br>− Lebih banyak yang dirawat setelah serah terima</span></p>${B('Pilih ini',{act:'reqAns',arg:'web',v:'sm'})}</div></div><p class="xs mut">Perbandingan memakai kondisi Anda: hanya pakai HP, sekali pasang, tanpa anggaran hosting.</p>`:''}
+  <div class="row between">${B('Kembali',{go:'r1',v:'ghost',icon:'left'})}${B('Lanjut',{go:'r3',v:'pri',iconR:'right',dis:a==='unsure'})}</div></div>`;
+},{gate:true,width:'narrow'})});
+
+def('r3',{t:'Permintaan · Cek kebutuhan',g:'Pemilik usaha',pitch:'Inti transparansi: setiap keahlian ditarik dari kebutuhan Anda sendiri, dan Anda bisa mengoreksinya.',r:()=>umkmPage('r1','Permintaan baru',()=>{
+  const q = state.req;
+  return `${steps(NEWSTEPS,2)}<div class="card pad-l"><h2>Ini yang kami pahami</h2>
+  <div class="stack t"><h4>Kebutuhan Anda</h4><div>${NEEDS.map(([k,t,o])=>`<div class="need"><span class="nid">${k}</span><div><b class="sm">${t}</b><br><span class="xs mut">${o}</span></div><span class="row act" style="gap:4px">${B('',{v:'sm ghost',icon:'edit',act:'noop',aria:'Ubah'})}</span></div>`).join('')}</div>${B('Tambah kebutuhan yang terlewat',{v:'sm ghost',icon:'plus',act:'noop'})}</div>
+  <div class="divider"></div>
+  <div class="stack"><h4>Jadi Anda butuh orang yang bisa…</h4>
+  ${SKILLS.map(s=>`<div class="sk-card ${q.agree[s.id]?'':'off'}"><p class="because">Karena Anda ingin <b>${s.want}</b> <span class="mono mut">(${s.refs})</span> → Anda butuh orang yang bisa <b>${s.can}</b>.</p>
+    <div class="row between"><div class="row">${ck('Setuju',q.agree[s.id],'skAgree',s.id)}<span class="seg">${['must','nice'].map(p=>`<button class="${q.prio[s.id]===p?'on':''}" data-act="skPrio" data-arg="${s.id}|${p}">${p==='must'?'Wajib':'Bagus jika ada'}</button>`).join('')}</span></div><button class="link sm" data-act="skWhy" data-arg="${s.id}">${q.why[s.id]?'Tutup':'Kenapa?'}</button></div>
+    ${q.why[s.id]?`<p class="why">${s.why}</p>`:''}</div>`).join('')}
+  ${B('Tambah keahlian (cari dengan kata biasa)',{v:'sm ghost',icon:'search',act:'noop'})}</div>
+  <p class="xs mut">Setiap koreksi Anda kami pakai untuk memperbaiki saran berikutnya.</p>
+  <div class="row between">${B('Kembali',{go:'r2',v:'ghost',icon:'left'})}${B('Sudah benar, lanjut',{go:'r4',v:'pri',iconR:'right'})}</div></div>`;
+},{gate:true,width:'mid'})});
+
+def('r4',{t:'Permintaan · Tim & peran',g:'Pemilik usaha',pitch:'Keahlian dibagi jadi peran. Setiap peran dicarikan relawannya sendiri, jadi hasilnya tim.',r:()=>umkmPage('r1','Permintaan baru',()=>`${steps(NEWSTEPS,3)}
+<div class="stack t"><h2>Tim Anda: ${state.req.team} relawan</h2><p class="mut">Setiap peran dicarikan relawannya sendiri.</p></div>
+<div class="grid2">${['r1','r2'].map((r,i)=>`<div class="card"><div class="row between"><span class="eyebrow">Relawan ${i+1}</span>${B('',{v:'sm ghost',icon:'edit',act:'noop',aria:'Ubah peran'})}</div><h3>${ROLES[r].name}</h3><div class="row">${ROLES[r].skills.map((s,j)=>`<span class="pill ${r==='r1'&&j===2?'':'brand'}">${s}</span>`).join('')}</div><div class="stack t"><b class="sm">Yang akan dikerjakan</b>${ROLES[r].tasks.map(([id,t,n])=>`<div class="sm row" style="flex-wrap:nowrap;align-items:flex-start;gap:8px"><span class="mono mut">${id}</span><span>${t} <span class="mono mut">(${n})</span></span></div>`).join('')}</div></div>`).join('')}</div>
+<div class="grid2"><div class="card"><h3>Tentang kondisi Anda</h3>${kv([['Jenis usaha','Makanan & minuman'],['Skala','Mikro · 1 pemilik · 10–50 pesanan/hari'],['Pengguna','Pemilik, tidak teknis'],['Batasan','Hanya HP Android · tanpa anggaran hosting']])}</div>
+<div class="card"><h3>Yang didapat relawan</h3>${kv([['Praktik','WhatsApp Business, otomatisasi spreadsheet, melatih pengguna awam'],['Dampak','Membantu usaha rumahan berhenti kehilangan pesanan'],['Hasil','Studi kasus untuk portofolio'],['Pengakuan','Sertifikat + surat referensi'],['Durasi','~4 minggu · sekali pasang']])}<p class="xs mut">Ditulis AI dari jawaban Anda. Ini yang dilihat relawan.</p></div></div>
+<div class="row between">${B('Kembali',{go:'r3',v:'ghost',icon:'left'})}${B('Lanjut: tinjau',{go:'r5',v:'pri',iconR:'right'})}</div>`,{gate:true,width:'mid'})});
+
+def('r5',{t:'Permintaan · Tinjau & publikasikan',g:'Pemilik usaha',pitch:'Nomor WhatsApp pemilik baru dibuka setelah relawan menerima undangan.',r:()=>umkmPage('r1','Permintaan baru',()=>`${steps(NEWSTEPS,4)}
+<div class="card pad-l"><h2>Siap mencari relawan</h2>${kv([['Permintaan','Pemesanan online & peringatan stok'],['Jenis','Sekali pasang · ~4 minggu · mulai dalam 2 minggu'],['Tim','2 relawan: Pemesanan & katalog, Operasional & data'],['Kebutuhan','5 kebutuhan, 4 keahlian wajib, 1 bagus jika ada'],['Cara kerja','Online · Bahasa Indonesia']])}
+${ban('info','shield','Yang dilihat relawan','Nama usaha, kota, deskripsi, kebutuhan, peran, dan tugas. Nomor WhatsApp Anda baru dibagikan setelah relawan menerima. NIK & NIB tidak pernah ditampilkan.')}
+${ck('Kabari saya lewat WhatsApp saat rekomendasi siap',state.req.notify,'reqNotify')}
+<div class="row between">${B('Kembali',{go:'r4',v:'ghost',icon:'left'})}${B('Publikasikan & cari relawan',{go:'r-publish',v:'pri lg',icon:'users'})}</div></div>`,{gate:true,width:'narrow'})});
+
+def('r-publish',{t:'Permintaan · Memublikasikan',g:'Pemilik usaha',r:()=>umkmPage('r1','Permintaan baru',()=>`${steps(NEWSTEPS,4)}${loading('Memublikasikan permintaan Anda…','Menyiapkannya untuk pencocokan.',['Menyimpan permintaan','Menghubungkan keahlian ke daftar keahlian kami','Menyiapkan untuk pencarian'],.6)}`,{gate:true,width:'narrow'}), enter:()=>after(2400,'r-publish',()=>{ state.proj.published=true; go('u-rec'); })});
+
+/* project */
+function projHead(cur){
+  const p = state.proj;
+  const nInv = Object.keys(p.inv).length;
+  return `<div class="stack t"><button class="link sm" data-go="u-dash" style="align-self:flex-start;text-decoration:none">← Beranda</button><div class="row between"><h2>Pemesanan online & peringatan stok</h2>${projPill()}</div></div>
+  ${tabs([['u-proj','Ringkasan','u-proj'],['u-rec','Rekomendasi relawan','u-rec'],['u-invites','Undangan','u-invites',nInv],['u-work','Ruang kerja','u-work']],cur)}`;
+}
+function needProj(body){ return () => state.proj.published ? body() : `<div class="card">${empty('brief','Belum ada proyek','Buat permintaan bantuan dulu. Setelah dipublikasikan, rekomendasi relawan muncul di sini.',B('Ceritakan masalah',{go:'r1',v:'pri'}))}</div>`; }
+
+def('u-proj',{t:'Ringkasan proyek',g:'Pemilik usaha',pitch:'Satu halaman untuk status per peran dan linimasa proyek.',r:()=>umkmPage('u-proj','Proyek saya',needProj(()=>{
+  const p = state.proj;
+  const tl = ['Permintaan dipublikasikan','Rekomendasi siap','Undangan dikirim','Tim lengkap','Sedang dikerjakan','Serah terima','Selesai'];
+  let at = 1; if(p.recReady) at=2; if(Object.keys(p.inv).length) at=3; if(teamDone()) at=5; if(p.handover.every(Boolean)) at=6; if(p.completed) at=7;
+  return `${projHead('u-proj')}<div class="side"><div class="stack">
+  <div class="card"><h3>Peran</h3>${['r1','r2'].map(r=>`<div class="row between"><div><b>${ROLES[r].name}</b><p class="sm mut">${p.filled[r]?`Diisi ${p.filled[r]}`:roleState(r)}</p></div>${p.filled[r]?pill('Terisi','ok'):B('Lihat rekomendasi',{act:'setRole',arg:r,v:'sm'})}</div>`).join('<div class="divider"></div>')}</div>
+  <div class="card"><h3>Kebutuhan Anda</h3><div class="row">${NEEDS.map(([k,t])=>`<span class="pill"><span class="mono">${k}</span> ${t}</span>`).join('')}</div></div></div>
+  <div class="card"><h3>Progres</h3><ol class="tl">${tl.map((t,i)=>`<li class="${i<at?'done':i===at?'cur':''}"><span class="d">${i<at?ic('check'):''}</span><span class="tt"><b class="sm">${t}</b></span></li>`).join('')}</ol></div></div>`;
+}),{gate:true})});
+
+function cand(c, role, i){
+  const inv = state.proj.inv[c.n];
+  const st = inv ? inv.status : null;
+  const stPill = st==='sent'?pill('Undangan terkirim','acc','clock'):st==='accepted'?pill('Menerima','ok','check'):st==='declined'?pill('Menolak','err','x'):'';
+  const roleFilled = state.proj.filled[role];
+  return `<div class="card ${i===0&&!st?'hl':''}"><div class="cand"><span class="ava lg ${i===0?'g':''}">${c.ini}</span>
+  <div class="stack" style="min-width:0"><div class="row"><span class="rank">#${i+1}</span><button class="link" data-act="openVol" data-arg="${role}|${i}" style="text-decoration:none;color:var(--fg)"><h3>${c.n}</h3></button>${stPill}</div>
+  <p class="sm mut">${c.city} · ${c.h} jam/minggu tersedia</p>
+  <div class="facets"><div class="stack t"><b class="sm">Cocok dengan kebutuhan Anda · ${c.suv.toFixed(2)}</b>${meter('Keahlian',c.sk)}${meter('Tugas serupa',c.re)}${meter('Usaha serupa',c.cx)}${meter('Waktu tersedia',c.av)}</div>
+  <div class="stack t"><b class="sm">Minat relawan · ${c.svu.toFixed(2)}</b>${meter('Sesuai tujuan',c.svu,'acc')}<p class="xs mut">${c.goal}</p></div></div>
+  ${chain(c.chain)}<p class="sm"><b>Celah:</b> ${c.gap}</p>
+  ${st==='declined'&&inv.note?`<p class="sm mut">"${inv.note}"</p>`:''}
+  <div class="row">${!st&&!roleFilled?B('Undang',{act:'openInvite',arg:`${role}|${i}`,v:'pri sm',icon:'msg'}):''}${B('Lihat profil',{act:'openVol',arg:`${role}|${i}`,v:'sm'})}${!st?B('Simpan',{v:'sm ghost',act:'toast',arg:`${c.n} disimpan`}):''}${!st?B('Tidak cocok',{v:'sm ghost',act:'openNotFit',arg:`${role}|${i}`}):''}</div></div>
+  <div class="score-big"><div class="ring" style="--v:${c.H}"><span>${Math.round(c.H*100)}</span></div><span class="xs mut" style="max-width:110px;text-align:right">${c.tag}</span></div></div></div>`;
+}
+
+def('u-rec',{t:'Rekomendasi relawan',g:'Pemilik usaha',pitch:'Layar utama produk. Skor dua arah: mampu (cocok kebutuhan) dan mau (minat relawan). Klik "Undang" untuk simulasi jawaban relawan.',r:()=>umkmPage('u-proj','Rekomendasi',needProj(()=>{
+  const p = state.proj, r = p.role;
+  if(!p.recReady){
+    return `${projHead('u-rec')}${loading('Mencari relawan untuk 2 peran Anda…','Biasanya kurang dari satu menit. Kami juga kirim pesan WhatsApp.',['Menyaring relawan yang tidak tersedia','Mencari keahlian, tugas serupa, dan portofolio','Menilai kecocokan dari dua sisi','Menuliskan alasan setiap rekomendasi'],.65)}`;
+  }
+  const list = CANDS[r].map((c,i)=>({c,i})).filter(x=>!p.hidden[x.c.n]);
+  const filledBan = p.filled[r] ? ban('ok','check',`${p.filled[r]} mengisi peran ini.`,'Kandidat lain disimpan sebagai cadangan.') : '';
+  const decl = Object.entries(p.inv).find(([n,i])=>i.role===r&&i.status==='declined'&&!p.filled[r]);
+  return `${projHead('u-rec')}
+  <div class="row between"><div class="seg">${['r1','r2'].map(x=>`<button class="${x===r?'on':''}" data-act="setRole" data-arg="${x}">${p.filled[x]?'✓ ':''}${ROLES[x].name}</button>`).join('')}</div><span class="sm mut">Urutkan: Paling cocok · Online + Bandung</span></div>
+  ${!p.filled.r1&&!p.filled.r2&&!Object.keys(p.inv).length?`<div class="card flat"><div class="row between"><div style="flex:1;min-width:240px"><h4>Saran tim</h4><p class="sm mut">Nadia (Pemesanan & katalog) + Dimas (Operasional & data) menutup 4 dari 4 keahlian wajib dan 1 dari 1 keahlian tambahan.</p></div>${B('Undang keduanya',{act:'inviteBoth',v:'pri sm',icon:'users'})}</div></div>`:''}
+  ${filledBan}${decl?ban('warn','alert',`${decl[0]} menolak: "${decl[1].note}"`,'Kandidat berikutnya ada di bawah. Undang yang lain untuk menjaga tim tetap bergerak.'):''}
+  <div class="stack">${list.map(x=>cand(x.c,r,x.i)).join('')}</div>
+  <p class="sm mut">Diperbarui baru saja · 23 relawan diperiksa, ${CANDS[r].length} cocok untuk peran ini</p>`;
+}),{gate:true}), enter:()=>{ if(state.proj.published && !state.proj.recReady) after(3000,'u-rec',()=>{ if(state.proj.recReady) return; state.proj.recReady=true; notify('umkm','Rekomendasi untuk 2 peran sudah siap','Baru saja','u-rec'); softRender(); }); }});
+
+def('u-vol',{t:'Profil relawan (dilihat UMKM)',g:'Pemilik usaha',pitch:'Satu pengalaman membuktikan tiga hal: keahlian, tugas serupa, dan konteks usaha.',r:()=>umkmPage('u-proj','Profil relawan',needProj(()=>volProfileBody((state.arg||'').includes('|')?state.arg:'r2|0', false)),{gate:true})});
+def('v-preview',{t:'Profil saya (seperti dilihat UMKM)',g:'Relawan',pitch:'Relawan bisa melihat profilnya persis seperti yang dilihat pemilik usaha.',r:()=>volPage('v-profile',()=>ban('info','user','Pratinjau','Beginilah pemilik usaha melihat profil Anda saat Anda direkomendasikan.',B('Kembali ke profil',{go:'v-profile',v:'sm'}))+volProfileBody('r2|0', true))});
+function volProfileBody(arg, preview){
+  const [role, idx] = arg.split('|'); const c = CANDS[role][+idx]; const isD = c.n==='Dimas Pratama';
+  const inv = state.proj.inv[c.n];
+  const items = isD ? DIMAS_ITEMS : [[c.chain[2]||'Proyek', '—', 'Bukti dari portofolio relawan.', c.chain[1]]];
+  return `${preview?'':`<button class="link sm" data-go="u-rec" style="align-self:flex-start;text-decoration:none">← Kembali ke rekomendasi</button>`}
+  <div class="card pad-l"><div class="row" style="align-items:flex-start"><span class="ava xl g">${c.ini}</span><div style="flex:1;min-width:200px" class="stack t"><h2>${c.n}</h2><p class="mut">${isD?'Mahasiswa Sistem Informasi · ':''}${c.city} · ${c.h} jam/minggu · Bahasa Indonesia${isD?', Inggris':''}</p>
+  <div class="row">${preview?'':inv?pill(inv.status==='accepted'?'Menerima':inv.status==='declined'?'Menolak':'Undangan terkirim',inv.status==='accepted'?'ok':inv.status==='declined'?'err':'acc'):B('Undang ke '+ROLES[role].name,{act:'openInvite',arg:state.arg,v:'pri',icon:'msg'})}${B('Simpan',{v:'ghost',act:'toast',arg:'Disimpan'})}</div></div><div class="ring" style="--v:${c.H}"><span>${Math.round(c.H*100)}</span></div></div>
+  <div class="facets">${'<div class="stack t">'+`<b class="sm">Cocok dengan kebutuhan · ${c.suv.toFixed(2)}</b>`+meter('Keahlian',c.sk)+meter('Tugas serupa',c.re)+meter('Usaha serupa',c.cx)+meter('Waktu tersedia',c.av)+'</div>'}<div class="stack t"><b class="sm">Minat relawan · ${c.svu.toFixed(2)}</b>${meter('Sesuai tujuan',c.svu,'acc')}<p class="xs mut">${c.goal}</p></div></div></div>
+  <div class="side"><div class="card"><h3>Pengalaman & portofolio</h3>${items.map(([t,y,q,s])=>`<div class="stack t" style="padding-bottom:12px;border-bottom:1px solid var(--line)"><div class="row between"><b>${t}</b><span class="sm mut">${y}</span></div><p class="sm mut">"${q}"</p><p class="sm"><b>Membuktikan:</b> ${s}</p></div>`).join('')}</div>
+  <div class="stack"><div class="card"><h3>Keahlian</h3>${isD?[['Otomatisasi spreadsheet',.91,'Terbukti · 2 proyek'],['Pengembangan web',.25,'Terbukti · 1 proyek'],['NLP / machine learning',.20,'Terbukti · 1 proyek']].map(([s,v,t])=>`<div class="stack t">${meter(s,v)}<span class="xs mut">${t}</span></div>`).join('')+`<div class="row between sm"><span>Flutter</span>${pill('Hanya diklaim')}</div>`:meter(c.chain[1],c.sk)}</div>
+  <div class="card"><h3>Ingin berkembang di</h3><div class="row">${(isD?['Analisis data','Dasbor','Otomatisasi']:['Proyek UMKM']).map(t=>`<span class="pill acc">${t}</span>`).join('')}</div>${isD?`<p class="sm mut">Tertarik: makanan & minuman, toko kecil</p><div class="divider"></div><p class="sm"><b>1 proyek Sokongin selesai · 5/5</b><br><span class="mut">"Sabar dan menjelaskan semuanya dengan jelas." · Warung Kopi Asri</span></p>`:''}</div></div></div>`;
+}
+
+def('u-invites',{t:'Pelacak undangan',g:'Pemilik usaha',pitch:'Undangan kedaluwarsa dalam 5 hari agar tim cepat terbentuk. Penolakan langsung menawarkan kandidat berikutnya.',r:()=>umkmPage('u-proj','Undangan',needProj(()=>{
+  const p = state.proj, rows = Object.entries(p.inv);
+  return `${projHead('u-invites')}${rows.length?`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Relawan</th><th>Peran</th><th>Dikirim</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(([n,i])=>`<tr><td><b>${n}</b></td><td>${ROLES[i.role].name}</td><td class="sm mut">Baru saja</td><td>${i.status==='sent'?pill('Menunggu jawaban','acc','clock')+'<br><span class="xs mut">Kedaluwarsa dalam 5 hari</span>':i.status==='accepted'?pill('Menerima','ok','check'):pill('Menolak','err','x')+`<br><span class="xs mut">"${i.note}"</span>`}</td><td>${i.status==='sent'?B('Ingatkan',{v:'sm',act:'toast',arg:'Pengingat dikirim ke '+n}):i.status==='accepted'?B('Ruang kerja',{go:'u-work',v:'sm'}):B('Pilih lagi',{act:'setRole',arg:i.role,v:'sm'})}</td></tr>`).join('')}</tbody></table></div>`:`<div class="card">${empty('inbox','Belum ada undangan','Undang relawan dari tab Rekomendasi relawan.',B('Lihat rekomendasi',{go:'u-rec',v:'pri'}))}</div>`}`;
+}),{gate:true})});
+
+def('u-work',{t:'Ruang kerja',g:'Pemilik usaha',pitch:'Setelah tim lengkap: kontak, progres per kebutuhan, dan daftar serah terima. Centang semua untuk menyelesaikan proyek.',r:()=>umkmPage('u-proj','Ruang kerja',needProj(()=>{
+  const p = state.proj;
+  if(!teamDone()) return `${projHead('u-work')}<div class="card">${empty('users','Ruang kerja terbuka setelah tim lengkap',`Peran terisi: ${['r1','r2'].filter(r=>p.filled[r]).length} dari 2. Undang relawan untuk peran yang masih kosong.`,B('Lihat rekomendasi',{go:'u-rec',v:'pri'}))}</div>`;
+  const tasks = [['N1','Pembeli bisa melihat produk dan harga',p.filled.r1,'Selesai'],['N2','Pesan tanpa chat bolak-balik',p.filled.r1,'Dikerjakan'],['N3','Catatan pesanan mencatat setiap pesanan',p.filled.r2,'Selesai'],['N4','Peringatan sebelum stok habis',p.filled.r2,'Dikerjakan'],['N5','Anda bisa menjalankannya sendiri',p.filled.r2,'Belum mulai']];
+  const allH = p.handover.every(Boolean);
+  return `${projHead('u-work')}${p.completed?ban('ok','award','Proyek selesai','Sertifikat dan surat referensi sudah dikirim ke relawan.'):''}
+  <div class="grid2">${['r1','r2'].map(r=>`<div class="card" style="flex-direction:row;align-items:center"><span class="ava g">${p.filled[r].split(' ').map(x=>x[0]).join('')}</span><div style="flex:1;min-width:0"><b>${p.filled[r]}</b><p class="sm mut">${ROLES[r].name} · +62 8•• •••• ${r==='r1'?'2231':'7781'}</p></div>${B('WhatsApp',{v:'sm',icon:'msg',act:'toast',arg:'Membuka WhatsApp…'})}</div>`).join('')}</div>
+  <div class="side"><div class="card"><h3>Tugas</h3>${tasks.map(([n,t,w,s])=>`<div class="task"><span class="nid">${n}</span><span class="sm"><b>${t}</b></span><span class="sm mut who">${w.split(' ')[0]}</span>${pill(p.completed?'Selesai':s,(p.completed||s==='Selesai')?'ok':s==='Dikerjakan'?'acc':'')}</div>`).join('')}
+  <div class="divider"></div><h4>Kabar terbaru</h4><div class="feed"><span class="ava g">${p.filled.r2.split(' ').map(x=>x[0]).join('')}</span><p class="sm"><b>${p.filled.r2.split(' ')[0]}:</b> "Catatan pesanan sudah aktif. Coba kirim pesanan percobaan ya, Bu." <span class="mut">· 2 jam lalu</span></p></div><div class="feed"><span class="ava g">${p.filled.r1.split(' ').map(x=>x[0]).join('')}</span><p class="sm"><b>${p.filled.r1.split(' ')[0]}:</b> "Tautan katalog sudah dipasang di profil WhatsApp Ibu." <span class="mut">· 1 hari lalu</span></p></div></div>
+  <div class="card"><h3>Daftar serah terima</h3><p class="sm mut">Proyek sekali pasang: pastikan Anda bisa menjalankannya sendiri.</p>${['Panduan sederhana diterima (PDF atau video)','Sesi pelatihan sudah dilakukan','Saya sudah mencoba sendiri selama 3 hari','Semua kata sandi dipindah ke akun saya'].map((t,i)=>ck(t,p.handover[i],'handover',i)).join('')}
+  ${p.completed?'':B('Konfirmasi serah terima & selesai',{go:'u-rate',v:'pri block',dis:!allH})}</div></div>`;
+}),{gate:true})});
+
+def('u-rate',{t:'Selesai & beri nilai',g:'Pemilik usaha',pitch:'Hasil per kebutuhan adalah data paling berharga untuk memperbaiki pencocokan berikutnya.',r:()=>umkmPage('u-proj','Penilaian',needProj(()=>{
+  const p = state.proj;
+  if(p.completed) return `<div class="card">${empty('award','Proyek selesai',`Sertifikat dan surat referensi sudah dikirim ke ${p.filled.r1||'relawan'} dan ${p.filled.r2||''}. Terima kasih sudah membantu mereka berkembang juga.`,B('Ke beranda',{go:'u-dash',v:'pri'})+B('Ceritakan masalah baru',{go:'r1'}))}</div>`;
+  return `<div class="card pad-l"><h2>Apakah masalah Anda terselesaikan?</h2><div class="stack t"><h4>Per kebutuhan</h4>${NEEDS.map(([k,t])=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="sm"><span class="mono mut">${k}</span> ${t}</span><span class="seg">${['Ya','Sebagian','Tidak'].map(o=>`<button class="${(p.needOut[k]||'Ya')===o?'on':''}" data-act="needOut" data-arg="${k}|${o}">${o}</button>`).join('')}</span></div>`).join('')}</div>
+  ${['r1','r2'].filter(r=>p.filled[r]).map(r=>{const n=p.filled[r];return `<div class="stack t"><div class="row between"><b>${n}</b>${stars(n,p.stars[n]||5,'rateU')}</div>${field('Beberapa kata untuk surat referensinya', ta(r==='r2'?'Sabar, menjelaskan sampai saya bisa sendiri.':'Cepat tanggap dan katalognya rapi.',{rows:2,id:'rt-'+r}))}</div>`;}).join('')}
+  <div class="row end">${B('Selesaikan proyek',{act:'finishProj',v:'pri lg'})}</div></div>`;
+}),{gate:true,width:'narrow'})});
+
+def('notif',{t:'Notifikasi UMKM',g:'Pemilik usaha',pitch:'Semua kejadian penting, juga dikirim lewat WhatsApp sesuai pengaturan.',r:()=>umkmPage('notif','Notifikasi',()=>{
+  const list = state.notifs.filter(n=>n.to==='umkm').slice().reverse();
+  return `<div class="row between"><h2>Notifikasi</h2>${B('Tandai semua dibaca',{v:'sm ghost',act:'readAll',arg:'umkm'})}</div><div class="card" style="padding:8px">${list.length?list.map((n,i)=>notifRow(n)).join(''):empty('bell','Belum ada notifikasi','Kami kabari kalau ada yang perlu Anda lihat.')}</div>`;
+},{width:'narrow'})});
+const notifRow = n => `<button class="notif" data-act="openNotif" data-arg="${state.notifs.indexOf(n)}"><span class="u ${n.u?'':'r'}"></span><span><b class="sm">${n.t}</b><br><span class="xs mut">${n.s}</span></span><span class="mut">›</span></button>`;
+
+/* ---------- VOLUNTEER ---------- */
+const VOLSTEPS = ['Dasar','Pengalaman','Portofolio','Keahlian','Tujuan','Tinjau'];
+const volPage = (active, body, width='') => navVol(active) + `<main class="wrap page ${width}">${typeof body==='function'?body():body}</main>` ;
+
+def('v-onboard',{t:'Onboarding relawan',g:'Relawan',pitch:'Relawan memasukkan pengalaman sebagai item terpisah. Setiap item jadi bukti keahlian.',r:()=>volPage('v-dash',()=>{
+  const s = state.vol.ob;
+  const nav = (back,next,nextGo) => `<div class="row between">${back!=null?B('Kembali',{act:'volOb',arg:back,v:'ghost',icon:'left'}):B('Lewati dulu',{go:'v-dash',v:'ghost'})}${nextGo?B(next,{go:nextGo,v:'pri',icon:'zap'}):B(next,{act:'volOb',arg:s+1,v:'pri',iconR:'right'})}</div>`;
+  const P = [
+    ()=>`<h2>Dasar & ketersediaan</h2><p class="mut">Ketersediaan kami tanya duluan karena ini syarat utama pencocokan.</p><div class="grid2">${field('Kota',sel(['Bandung','Jakarta','Yogyakarta'],'Bandung','vo-city'))}${field('Bahasa',`<div class="row">${chip('Bahasa Indonesia',true,'chipToggle')}${chip('Inggris',true,'chipToggle')}${chip('+ tambah',false,'noop')}</div>`)}</div><div class="grid2">${field('Jam per minggu',inp('10',{id:'vo-h',type:'number'}))}${field('Cara kerja',`<div class="row">${chip('Online saja',true,'chipToggle')}${chip('Tatap muka',false,'chipToggle')}</div>`)}</div><div class="grid2">${field('Tersedia mulai',inp('1 Des 2026',{id:'vo-from'}))}${field('Sampai',inp('28 Feb 2027',{id:'vo-to'}))}</div>${nav(null,'Lanjut: pengalaman')}`,
+    ()=>`<div class="row between"><h2>Pengalaman</h2>${B('Impor dari CV (PDF)',{v:'sm',icon:'upload',act:'toast',arg:'CV dibaca dan dipecah jadi item'})}</div><div class="card flat" style="flex-direction:row;align-items:center"><div style="flex:1"><b>Data analyst intern · PT Retail Maju</b><p class="sm mut">2025 · Berkontribusi · Ritel</p></div>${B('',{v:'sm ghost',icon:'edit',act:'noop',aria:'Ubah'})}</div><div class="card"><h4>Tambah pengalaman</h4><div class="grid2">${field('Judul',inp('Asisten dosen, Dasar Pemrograman',{id:'vo-t'}))}${field('Tahun',inp('2024',{id:'vo-y'}))}</div>${field('Peran Anda',`<div class="row">${chip('Saya memimpin',true,'chipToggle')}${chip('Saya berkontribusi',false,'chipToggle')}</div>`)}${field('Apa yang Anda lakukan, untuk siapa, dan apa hasilnya?',ta('Memandu praktikum mingguan untuk 40 mahasiswa baru, menjelaskan konsep ke pemula, menyiapkan lembar latihan.',{id:'vo-d'}),'Tips: sebut siapa yang memakai hasil kerja Anda. Bagus: "melatih pemilik yang tidak teknis".')}</div>${nav(0,'Lanjut: portofolio')}`,
+    ()=>`<h2>Portofolio & sertifikat</h2>${[['Sistem pesanan untuk katering ibu','2025 · Memimpin · Makanan & minuman'],['Dasbor stok laundry (freelance)','2026 · Memimpin · Jasa'],['Landing page perusahaan dengan React','2024 · Berkontribusi · Ritel'],['Skripsi: analisis sentimen ulasan marketplace','2022 · Memimpin · E-commerce']].map(([t,s])=>`<div class="card flat" style="flex-direction:row;align-items:center;padding:14px"><span class="thumb" style="width:56px;height:44px"></span><div style="flex:1;min-width:0"><b class="sm">${t}</b><p class="xs mut">${s}</p></div></div>`).join('')}${B('Tambah proyek',{v:'sm ghost',icon:'plus',act:'noop'})}<div class="drop"><span class="lock-ic" style="width:40px;height:40px;background:var(--brand-soft);color:var(--brand-ink)">${ic('award')}</span><div><b class="sm">Google Data Analytics · Coursera · 2025</b><p class="xs mut">sertifikat.pdf</p></div></div>${nav(1,'Lanjut: keahlian')}`,
+    ()=>`<h2>Keahlian yang Anda kuasai</h2>${field('Cari keahlian',inp('',{ph:'contoh: Google Sheets, Canva, React',id:'vo-sk'}),'Hanya dari daftar keahlian bersama, supaya semua orang memakai nama yang sama.')}<div class="row">${['Otomatisasi spreadsheet','Google Apps Script','Pengembangan web','NLP / ML','Flutter'].map(s=>chip(s+' ✕',true,'noop')).join('')}</div>${ban('info','alert','','Keahlian yang Anda tulis sendiri bobotnya lebih kecil daripada keahlian yang kami temukan di pengalaman dan proyek Anda.')}${nav(2,'Lanjut: tujuan')}`,
+    ()=>`<h2>Ingin berkembang ke mana?</h2>${field('Peran yang Anda tuju',sel(['Data analyst / BI','Web developer','UI/UX designer','ML engineer'],'Data analyst / BI','vo-goal'))}${field('Keahlian yang ingin dipelajari',`<div class="row">${chip('Dasbor',true,'chipToggle')}${chip('Otomatisasi',true,'chipToggle')}${chip('SQL',true,'chipToggle')}${chip('+ tambah',false,'noop')}</div>`)}${field('Jenis usaha yang ingin dibantu',`<div class="row">${['Makanan & minuman','Toko kecil','Fashion','Pertanian','Pendidikan'].map((c,i)=>chip(c,i<2,'chipToggle')).join('')}</div>`)}<div class="stack t"><b class="sm">Kenapa Anda menjadi relawan?</b><span class="xs mut">1 = tidak sama sekali, 5 = sangat sesuai</span>${['Saya ingin membantu orang dan komunitas','Saya ingin belajar hal baru lewat proyek nyata','Saya ingin pengalaman untuk karier','Saya ingin bertemu orang dengan minat yang sama'].map((q,i)=>`<div class="row between" style="padding:6px 0"><span class="sm">${q}</span><span class="seg">${[1,2,3,4,5].map(n=>`<button class="${state.vol.motive[i]===n?'on':''}" data-act="motive" data-arg="${i}|${n}">${n}</button>`).join('')}</span></div>`).join('')}</div><p class="xs mut">Tujuan Anda hanya dipakai untuk mencarikan proyek yang Anda sukai. Tidak pernah dihitung sebagai keahlian.</p>${nav(3,'Lanjut: tinjau')}`,
+    ()=>`<h2>Siap menganalisis profil Anda</h2>${kv([['Ketersediaan','10 jam/minggu · online · Des 2026–Feb 2027'],['Pengalaman','2 item'],['Portofolio','4 proyek · 1 sertifikat'],['Keahlian ditulis','5'],['Tujuan','Data analyst / BI']])}${nav(4,'Analisis profil saya','v-analyze')}`
+  ];
+  return `${steps(VOLSTEPS,s)}<div class="card pad-l">${P[s]()}</div>`;
+},'narrow')});
+
+def('v-analyze',{t:'Analisis profil',g:'Relawan',r:()=>volPage('v-dash',`${steps(VOLSTEPS,5)}${loading('Menganalisis pengalaman Anda…','Sekitar 30 detik. Setiap item kami baca terpisah.',['Memecah pengalaman dan proyek jadi item','Mencari keahlian, tugas, dan konteks di tiap item','Mencocokkan setiap keahlian dengan kutipan dari teks Anda','Menghitung seberapa kuat setiap keahlian'],.7)}`,'narrow'), enter:()=>after(3400,'v-analyze',()=>go('v-confirm'))});
+
+def('v-confirm',{t:'Konfirmasi keahlian',g:'Relawan',pitch:'Setiap keahlian ada kutipan buktinya. Keahlian tanpa bukti ditandai "hanya diklaim".',r:()=>volPage('v-dash',()=>{
+  const c = state.vol.confirmed;
+  const sk = [['sa','Otomatisasi spreadsheet',.91,'Kuat',[['Sistem pesanan katering','2025 · memimpin','Membuat sistem pencatatan pesanan di Google Sheets untuk usaha katering ibu'],['Dasbor stok laundry','2026 · memimpin','Dasbor stok di Google Sheets dengan penanda stok menipis']]],['wd','Pengembangan web',.25,'Dasar',[['Landing page dengan React','2024 · berkontribusi','Membangun bagian-bagian landing page dengan React']]]];
+  return `<div class="stack t"><h2>Kami menemukan keahlian ini di pekerjaan Anda</h2><p class="mut">Cek satu per satu. Koreksi kalau ada yang salah.</p></div>
+  ${sk.map(([id,s,v,l,ev])=>`<div class="card ${c[id]==='ok'?'hl':''}"><div class="row between"><div class="row"><h3>${s}</h3>${pill('Terbukti','ok')}<span class="pill brand">${l}</span></div><span class="mono sm">${v.toFixed(2)}</span></div>${ev.map(([t,y,q])=>`<div class="why"><b>${t}</b> · ${y}<br>"${q}"</div>`).join('')}<div class="row">${B(c[id]==='ok'?'Sudah benar':'Benar',{act:'volConf',arg:id+'|ok',v:c[id]==='ok'?'pri sm':'sm',icon:'check'})}${B('Tidak tepat',{act:'volConf',arg:id+'|no',v:c[id]==='no'?'danger sm':'sm',icon:'x'})}</div></div>`).join('')}
+  <div class="card flat"><div class="row between"><h3>Flutter</h3>${pill('Hanya diklaim')}</div><p class="sm mut">Anda menulis keahlian ini, tapi belum ada item yang menunjukkannya.</p>${B('Tambah proyek yang menunjukkannya',{v:'sm',icon:'plus',act:'noop'})}</div>
+  <div class="card"><h4>Yang ditunjukkan setiap item ke UMKM</h4><p class="sm"><b>Sistem pesanan katering</b> · Keahlian: otomatisasi spreadsheet, Google Apps Script · Tugas: merancang catatan pesanan, melatih pemilik awam · Konteks: usaha makanan mikro, pemilik tidak teknis, hanya HP</p></div>
+  <div class="row end">${B('Selesaikan profil',{go:'v-dash',v:'pri lg'})}</div>`;
+},'mid')});
+
+def('v-dash',{t:'Beranda relawan',g:'Relawan',pitch:'Relawan melihat undangan, proyek yang cocok, dan alasan kenapa cocok.',r:()=>volPage('v-dash',()=>{
+  const v = state.vol;
+  return `<div class="row between"><div class="stack t"><span class="sm mut">Relawan</span><h2>Halo, Dimas</h2></div><span class="row sm">Terbuka untuk undangan ${pill('Aktif','ok')}</span></div>
+  ${v.invite==='waiting'?`<div class="card hl"><h3>Undangan menunggu (1)</h3><div class="row between"><div><b>Keripik Bu Sari · Operasional & data</b><p class="sm mut">Jawab dalam 4 hari ${pill('UMKM terverifikasi','ok','shield')}</p></div>${B('Lihat',{go:'v-opp',v:'pri sm'})}</div></div>`:''}
+  ${v.invite==='accepted'?`<div class="card"><div class="row between"><div><b>Aktif: Keripik Bu Sari · Operasional & data</b><p class="sm mut">${v.addedCase?'Selesai':'Sedang dikerjakan'}</p></div>${B(v.addedCase?'Lihat sertifikat':'Buka ruang kerja',{go:v.addedCase?'v-done':'v-work',v:'sm'})}</div></div>`:''}
+  <div class="row between"><h3>Proyek yang cocok untuk Anda</h3>${B('Lihat semua',{go:'v-explore',v:'sm ghost'})}</div>
+  <div class="grid2">${[['Warung Makan Bu Tini','Rekap penjualan & dasbor','Praktik: Dasbor (ada di daftar belajar Anda)'],['Tani Segar','Pencatatan stok panen','Praktik: Otomatisasi (ada di daftar belajar Anda)']].map(([b,r,w])=>`<div class="card"><div class="row between"><span class="sm mut">${b}</span><span class="vbadge">${ic('shield')}Terverifikasi</span></div><h3>${r}</h3><p class="sm mut">Online · 4 minggu</p><p class="sm"><span class="pill acc">${w}</span></p></div>`).join('')}</div>
+  <div class="card flat"><div class="row between"><div><h4>Kekuatan profil</h4><p class="sm mut">1 keahlian yang diklaim belum ada buktinya: Flutter</p></div>${B('Perbaiki profil',{go:'v-profile',v:'sm'})}</div></div>`;
+})});
+
+def('v-explore',{t:'Cari proyek',g:'Relawan',pitch:'Tombol "Saya tertarik" memberi sinyal ke UMKM; keputusan mengundang tetap di tangan UMKM.',r:()=>volPage('v-explore',()=>{
+  const it = state.vol.interest;
+  const rows = [['kbs','Keripik Bu Sari','Operasional & data','Makanan & minuman · Bandung · online · 4 mgg · 6 jam/mgg','Otomatisasi · Dasbor','sistem pesanan katering Anda',true],['bl','Batik Laras','Katalog produk','Fashion · Yogyakarta · online · 3 mgg · 5 jam/mgg','Setup katalog','landing page React Anda',false],['ts','Tani Segar','Pencatatan stok panen','Pertanian · Garut · online · 6 mgg · 4 jam/mgg','Otomatisasi','dasbor stok laundry Anda',false]];
+  return `<h2>Cari proyek</h2><div class="row">${chip('Paling cocok dulu',true,'chipToggle')}${chip('Jenis usaha',false,'chipToggle')}${chip('Online',false,'chipToggle')}${chip('Durasi',false,'chipToggle')}${chip('Melatih keahlian yang ingin saya pelajari',true,'chipToggle')}</div>
+  <div class="stack">${rows.map(([id,b,r,m,g,w,inv])=>`<div class="card"><div class="row between"><div class="stack t" style="min-width:0;flex:1"><div class="row"><h3>${r}</h3>${inv&&state.vol.invite==='waiting'?pill('Diundang','acc'):''}</div><p class="sm mut">${b} · ${m}</p></div><span class="vbadge">${ic('shield')}UMKM terverifikasi</span></div><p class="sm"><span class="pill acc">Anda akan berlatih: ${g}</span></p><p class="sm"><b>Kenapa Anda:</b> ${w}</p>
+  <div class="row">${B('Lihat',{go:'v-opp',v:'sm'})}${inv&&state.vol.invite==='waiting'?B('Jawab undangan',{go:'v-opp',v:'pri sm'}):it[id]?B('Minat terkirim',{v:'sm',icon:'check',act:'interest',arg:id}):B('Saya tertarik',{v:'pri sm',icon:'heart',act:'interest',arg:id})}</div></div>`).join('')}</div>`;
+})});
+
+def('v-opp',{t:'Detail proyek & undangan',g:'Relawan',pitch:'Relawan melihat apa yang dikerjakan, keahlian yang dibutuhkan dibanding miliknya, dan apa yang ia dapat.',r:()=>volPage('v-invites',()=>{
+  const st = state.vol.invite;
+  return `${st==='waiting'?ban('info','msg','Bu Sari mengundang Anda','"Sistem pesanan katering Anda terlihat persis seperti yang saya butuhkan. Mau bantu?" · jawab dalam 4 hari',B('Terima',{act:'volAccept',v:'pri sm'})+B('Tolak',{act:'volDecline',v:'sm'})):st==='accepted'?ban('ok','check','Anda sudah bergabung','Nomor WhatsApp Bu Sari kini terlihat di ruang kerja.',B('Buka ruang kerja',{go:'v-work',v:'pri sm'})):ban('err','x','Anda menolak undangan ini','Terima kasih atas alasannya. Kami pakai untuk mencarikan proyek yang lebih cocok.')}
+  <div class="card pad-l"><div class="row"><span class="ava lg">KB</span><div style="flex:1;min-width:200px"><h2>Operasional & data · Keripik Bu Sari</h2><p class="sm mut">Makanan & minuman · Bandung · online · sekali pasang · ~4 minggu · ~6 jam/minggu</p></div><span class="vbadge">${ic('shield')}UMKM terverifikasi NIK & NIB</span></div>
+  <p>Usaha keripik singkong rumahan, jualan lewat WhatsApp dan titip jual di warung. Omzet naik tapi pemilik kewalahan. Pemilik hanya memakai HP Android dan tidak punya anggaran hosting berbayar.</p></div>
+  <div class="side"><div class="stack"><div class="card"><h3>Yang akan Anda kerjakan</h3>${ROLES.r2.tasks.map(([id,t])=>`<div class="sm row" style="flex-wrap:nowrap;align-items:flex-start"><span class="mono mut">${id}</span><span>${t}</span></div>`).join('')}</div>
+  <div class="card"><h3>Keahlian dibutuhkan vs Anda</h3><div class="row between sm"><span>Otomatisasi spreadsheet · wajib</span>${pill('Terbukti (kuat)','ok','check')}</div><div class="row between sm"><span>Panduan & pelatihan · wajib</span>${pill('Ada bukti (asisten dosen)','acc')}</div><div class="row between sm"><span>WhatsApp Business</span><span class="mut">ditangani rekan tim Nadia</span></div></div></div>
+  <div class="stack"><div class="card"><h3>Yang Anda dapat</h3>${kv([['Praktik','otomatisasi, dasbor (ada di daftar belajar Anda)'],['Dampak','usaha rumahan berhenti kehilangan pesanan'],['Hasil','studi kasus untuk portofolio'],['Pengakuan','sertifikat + surat referensi']])}</div>
+  <div class="card flat"><h4>Kenapa kami pikir Anda akan suka</h4><p class="sm">Sesuai tujuan Anda (Data analyst / BI), jenis usaha yang Anda pilih (makanan & minuman), dan motivasi "membantu komunitas".</p></div></div></div>`;
+})});
+
+def('v-invites',{t:'Kotak undangan',g:'Relawan',r:()=>volPage('v-invites',()=>`<h2>Undangan</h2>${tabs([['w','Menunggu',null,state.vol.invite==='waiting'?1:0],['a','Dijawab'],['e','Kedaluwarsa']],'w')}
+${state.vol.invite==='waiting'?`<div class="card"><div class="row between"><div><b>Keripik Bu Sari · Operasional & data</b><p class="sm mut">4 hari lagi · undangan kedaluwarsa otomatis setelah 5 hari</p></div><div class="row">${B('Lihat',{go:'v-opp',v:'pri sm'})}${B('Tolak',{act:'volDecline',v:'sm'})}</div></div></div>`:`<div class="card">${empty('inbox','Tidak ada undangan menunggu','Kami kabari kalau ada UMKM yang membutuhkan keahlian Anda.',B('Cari proyek',{go:'v-explore',v:'pri'}))}</div>`}
+<div class="card"><div class="row between"><div><b>Laundry Bersih · Data & laporan</b><p class="sm mut">Kedaluwarsa · Laundry Bersih sudah mengundang orang lain</p></div>${pill('Kedaluwarsa')}</div></div>`,'narrow')});
+
+def('v-work',{t:'Ruang kerja relawan',g:'Relawan',pitch:'Relawan memperbarui status tugas dan menyiapkan paket serah terima.',r:()=>volPage('v-dash',()=>{
+  const v = state.vol; const lab = {done:'Selesai',prog:'Dikerjakan',todo:'Belum mulai'};
+  if(v.invite!=='accepted') return `<div class="card">${empty('brief','Belum ada proyek aktif','Terima undangan untuk membuka ruang kerja.',B('Lihat undangan',{go:'v-opp',v:'pri'}))}</div>`;
+  return `<div class="stack t"><span class="sm mut">Keripik Bu Sari</span><h2>Operasional & data</h2></div><div class="side"><div class="stack">
+  <div class="card"><h3>Tugas saya</h3>${ROLES.r2.tasks.map(([id,t],i)=>`<div class="task" style="grid-template-columns:40px 1fr auto"><span class="mono mut">${id}</span><span class="sm"><b>${t}</b></span><button class="pill ${v.tasks[i]==='done'?'ok':v.tasks[i]==='prog'?'acc':''}" style="border:0;cursor:pointer" data-act="volTask" data-arg="${i}">${lab[v.tasks[i]]} ▾</button></div>`).join('')}<p class="xs mut">Klik status untuk mengubahnya.</p></div>
+  <div class="card"><h3>Kirim kabar</h3>${ta('Catatan pesanan sudah aktif. Coba kirim pesanan percobaan ya, Bu.',{id:'vw-up',rows:2})}<div class="row end">${B('Lampirkan file',{v:'sm ghost',icon:'file',act:'noop'})}${B('Kirim',{v:'pri sm',act:'toast',arg:'Kabar terkirim ke Bu Sari'})}</div></div></div>
+  <div class="stack"><div class="card"><h3>Paket serah terima</h3>${['Tulis panduan sederhana (ada template)','Rekam video 5 menit','Jadwalkan sesi pelatihan','Pindahkan kepemilikan file/akun ke pemilik'].map((t,i)=>ck(t,v.kit[i],'volKit',i)).join('')}${B('Tandai proyek selesai',{go:'v-done',v:'pri block',dis:!(v.kit.every(Boolean)&&v.tasks.every(t=>t==='done'))})}<p class="xs mut">Aktif setelah semua tugas selesai dan paket serah terima lengkap.</p></div>
+  <div class="card"><h3>Kontak</h3><div class="row between"><span class="sm"><b>Bu Sari</b><br><span class="mono mut">+62 812 3456 4410</span></span>${B('WhatsApp',{v:'sm',icon:'msg',act:'toast',arg:'Membuka WhatsApp…'})}</div></div></div></div>`;
+})});
+
+def('v-done',{t:'Selesai & sertifikat',g:'Relawan',pitch:'Proyek selesai otomatis jadi bukti baru di profil relawan. Siklusnya memperkuat pencocokan berikutnya.',r:()=>volPage('v-dash',()=>{
+  const v = state.vol;
+  return `<div class="stack t"><span class="eyebrow">Proyek selesai</span><h2>Terima kasih sudah membantu Keripik Bu Sari</h2></div>
+  <div class="side"><div class="stack"><div class="cert"><span class="eyebrow">Sertifikat kontribusi</span><span class="sm mut">diberikan kepada</span><span class="nm">Dimas Pratama</span><p class="sm" style="max-width:46ch">atas kontribusinya sebagai relawan <b>Operasional & data</b> untuk <b>Keripik Bu Sari</b>, Bandung · Des 2026</p><div class="row" style="gap:40px;margin-top:8px"><span class="xs mut">Sari Wulandari<br>Pemilik usaha</span><span class="xs mut">Tim Sokongin</span></div></div>
+  <div class="card"><h3>Draf studi kasus</h3><p class="sm">"Membuat catatan pesanan otomatis dan peringatan stok untuk usaha camilan rumahan di Bandung (mikro, hanya HP). Melatih pemilik sampai bisa menjalankannya sendiri."</p><div class="row">${v.addedCase?pill('Ditambahkan ke portofolio','ok','check'):B('Tambahkan ke portofolio',{act:'addCase',v:'pri sm'})}${B('Ubah dulu',{v:'sm ghost',act:'noop'})}</div></div></div>
+  <div class="card"><h3>Bagaimana pengalamannya?</h3>${['Saya membuat perubahan nyata','Saya belajar yang saya harapkan','Bagus untuk karier saya','Pemiliknya mudah diajak kerja sama'].map((q,i)=>`<div class="stack t"><span class="sm">${q}</span>${stars('q'+i,v.stars['q'+i]||4,'rateV')}</div>`).join('')}<div class="divider"></div><p class="sm"><b>Surat referensi dari Bu Sari</b><br><span class="mut">"Sabar, menjelaskan sampai saya bisa sendiri."</span></p></div></div>`;
+},'mid')});
+
+def('v-profile',{t:'Profil relawan',g:'Relawan',pitch:'Kekuatan keahlian dihitung dari bukti, peran, dan seberapa baru pengalamannya.',r:()=>volPage('v-profile',()=>`<div class="row between"><div class="row"><span class="ava xl g">DP</span><div><h2>Dimas Pratama</h2><p class="mut">Bandung · online · 10 jam/minggu</p></div></div>${B('Lihat seperti UMKM melihat',{v:'sm',act:'previewVol'})}</div>
+${tabs([['skills','Keahlian'],['exp','Pengalaman'],['port','Portofolio'],['goal','Tujuan'],['av','Ketersediaan']],'skills')}
+<div class="card">${[['Otomatisasi spreadsheet',.91,'Terbukti · 2 proyek'],['Pengembangan web',.25,'Terbukti · 1 proyek'],['NLP / machine learning',.20,'Terbukti · 1 proyek'],['Flutter',0,'Hanya diklaim']].map(([s,v,t])=>`<div class="stack t">${meter(s,v)}<span class="xs mut">${t}</span></div>`).join('')}
+${state.vol.addedCase?ban('ok','refresh','Studi kasus baru ditambahkan','Profil sedang dianalisis ulang. Rekomendasi Anda akan diperbarui dalam beberapa menit.'):''}
+<p class="xs mut">Kekuatan keahlian pelan-pelan berkurang seiring item makin lama. Tambahkan pekerjaan terbaru untuk menjaganya.</p></div>`,'mid')});
+
+def('v-notif',{t:'Notifikasi relawan',g:'Relawan',r:()=>volPage('v-dash',()=>{
+  const list = state.notifs.filter(n=>n.to==='vol').slice().reverse();
+  return `<div class="row between"><h2>Notifikasi</h2>${B('Tandai semua dibaca',{v:'sm ghost',act:'readAll',arg:'vol'})}</div><div class="card" style="padding:8px">${list.map(notifRow).join('')}</div>`;
+},'narrow')});
+
+/* ---------- ADMIN ---------- */
+function buSariItem(){ const u = state.umkm; return {id:'VRF-2611-021', biz:u.biz, owner:u.name, city:'Bandung', sector:'Makanan & minuman', nik:u.nik, nib:u.nib, sent:'Baru saja', status:u.verif, warn:'', reason:u.reason, mine:true}; }
+function adminItems(){ const l = state.admin.items.slice(); if(hasAccount()) l.unshift(buSariItem()); return l; }
+const adminPage = body => navAdmin() + `<main class="wrap page">${typeof body==='function'?body():body}</main>`;
+const stPill = s => s==='pending'?pill('Menunggu','warn','clock'):s==='approved'?pill('Disetujui','ok','check'):pill('Ditolak','err','x');
+
+def('a-queue',{t:'Antrean verifikasi',g:'Admin',pitch:'Admin hanya punya satu tugas: memverifikasi akun UMKM. Setujui Keripik Bu Sari untuk membuka fitur di sisi pemilik.',r:()=>adminPage(()=>{
+  const all = adminItems(), f = state.admin.filter;
+  const list = all.filter(i=>f==='all'||i.status===f);
+  const cnt = s => all.filter(i=>i.status===s).length;
+  return `<div class="row between"><div class="stack t"><span class="eyebrow">Admin</span><h2>Verifikasi akun UMKM</h2></div><div class="row" style="flex:0 1 320px"><div class="inp-wrap" style="width:100%"><input class="inp" placeholder="Cari nama usaha, NIK, atau NIB" id="aq-search"></div></div></div>
+  <div class="grid4">${[['Menunggu',cnt('pending'),'perlu ditinjau','warn'],['Disetujui',cnt('approved'),'minggu ini','ok'],['Ditolak',cnt('rejected'),'minggu ini','err'],['Rata-rata tinjau','3,4 jam','target ≤ 24 jam','']].map(([k,v,s,c])=>`<div class="card stat" style="gap:4px"><span class="sm mut">${k}</span><b class="tnum" style="${c?`color:var(--${c})`:''}">${v}</b><span class="xs mut">${s}</span></div>`).join('')}</div>
+  <div class="seg">${[['pending','Menunggu'],['approved','Disetujui'],['rejected','Ditolak'],['all','Semua']].map(([k,l])=>`<button class="${f===k?'on':''}" data-act="aFilter" data-arg="${k}">${l}</button>`).join('')}</div>
+  ${list.length?`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Usaha</th><th>Pemilik</th><th>NIK / NIB</th><th>Dikirim</th><th>Status</th><th></th></tr></thead><tbody>${list.map(i=>`<tr class="${i.mine&&i.status==='pending'?'hl':''}"><td><b>${esc(i.biz)}</b><br><span class="xs mut">${i.sector} · ${i.city}</span></td><td>${esc(i.owner)}</td><td class="mono sm">${maskNik(i.nik)}<br>${maskNib(i.nib)}</td><td class="sm mut">${i.sent}</td><td>${stPill(i.status)}${i.warn&&i.status==='pending'?`<br><span class="xs" style="color:var(--warn)">1 catatan</span>`:''}</td><td>${B(i.status==='pending'?'Tinjau':'Lihat',{act:'aOpen',arg:i.id,v:i.status==='pending'?'pri sm':'sm'})}</td></tr>`).join('')}</tbody></table></div>`:`<div class="card">${empty('check','Antrean kosong','Semua pengajuan sudah ditinjau.')}</div>`}`;
+})});
+
+def('a-detail',{t:'Detail pengajuan',g:'Admin',pitch:'Cek NIK & NIB, centang dua pemeriksaan manual, lalu Setujui. Status langsung berubah di akun UMKM.',r:()=>adminPage(()=>{
+  const it = adminItems().find(i=>i.id===state.arg) || adminItems()[0];
+  if(!it) return `<div class="card">${empty('inbox','Belum ada pengajuan','Daftarkan UMKM dulu lewat alur pendaftaran.',B('Ke antrean',{go:'a-queue',v:'pri'}))}</div>`;
+  const tk = state.admin.ticks[it.id] || [0,0];
+  const nikOk = /^\d{16}$/.test(it.nik), nibOk = /^\d{13}$/.test(it.nib);
+  const auto = [[nikOk,'Format NIK valid (16 digit)'],[nikOk&&['32','33','34','35'].includes(it.nik.slice(0,2)),`Kode wilayah NIK cocok dengan kota (${it.city})`],[nibOk,'Format NIB valid (13 digit)'],[true,'Foto KTP terbaca'],[!it.warn,it.warn||'Nama akun sama dengan nama di KTP']];
+  return `<button class="link sm" data-go="a-queue" style="align-self:flex-start;text-decoration:none">← Antrean verifikasi</button>
+  <div class="row between"><div class="stack t"><span class="mono sm mut">${it.id}</span><h2>${esc(it.biz)}</h2></div>${stPill(it.status)}</div>
+  <div class="side"><div class="stack">
+    <div class="card"><h3>Data pemilik & usaha</h3>${kv([['Nama pemilik',esc(it.owner)],['NIK',`<span class="mono">${fmtNik(it.nik)}</span>`],['Nama usaha',esc(it.biz)],['NIB',`<span class="mono">${it.nib}</span>`],['Bidang',it.sector],['Kota',it.city],['WhatsApp',it.mine?esc(state.umkm.wa):'08•• •••• ••21'],['Dikirim',it.sent]])}</div>
+    <div class="card"><h3>Dokumen</h3><div class="grid2"><div class="stack t"><div class="ktp"><span class="lb">KARTU IDENTITAS</span><span class="ln" style="top:30%;width:44%"></span><span class="ln" style="top:42%;width:52%"></span><span class="ln" style="top:54%;width:38%"></span><span class="ln" style="top:66%;width:48%"></span><span class="ph"></span><span class="wm">CONTOH · DISAMARKAN</span></div><span class="xs mut">Foto KTP · ktp_${it.owner.split(' ')[0].toLowerCase()}.jpg</span></div>
+    <div class="stack t"><h4>Pemeriksaan otomatis</h4>${auto.map(([ok,t])=>`<div class="row sm" style="flex-wrap:nowrap;align-items:flex-start;gap:8px;color:${ok?'var(--ok)':'var(--warn)'}">${ok?ic('check'):ic('alert')}<span style="color:var(--fg)">${t}</span></div>`).join('')}<p class="xs mut">Pemeriksaan otomatis di demo ini adalah simulasi.</p></div></div></div>
+  </div>
+  <div class="card ${it.status==='pending'?'hl':''}"><h3>Keputusan</h3>
+  ${it.status==='pending'?`<p class="sm mut">Centang kedua pemeriksaan manual sebelum menyetujui.</p>${ck('NIK dan nama sesuai dengan foto KTP',tk[0],'aTick',it.id+'|0')}${ck('NIB aktif dan nama usaha sesuai (dicek di OSS)',tk[1],'aTick',it.id+'|1')}
+  ${B('Setujui akun',{act:'aApprove',arg:it.id,v:'pri block lg',icon:'shield',dis:!(tk[0]&&tk[1])})}${B('Tolak dengan alasan',{act:'aRejectOpen',arg:it.id,v:'danger block'})}
+  <p class="xs mut">Pemilik dikabari lewat WhatsApp dan notifikasi aplikasi.</p>`
+  : it.status==='approved' ? `${ban('ok','check','Disetujui','Akun aktif, semua fitur terbuka untuk pemilik.')}${it.mine?B('Buka sebagai Bu Sari',{act:'asUmkm',v:'pri block',iconR:'right'}):''}${B('Batalkan persetujuan',{act:'aReset',arg:it.id,v:'ghost block sm'})}`
+  : `${ban('err','x','Ditolak',esc(it.reason||''))}${it.mine?B('Buka sebagai Bu Sari',{act:'asUmkm',v:'block',iconR:'right'}):''}${B('Kembalikan ke antrean',{act:'aReset',arg:it.id,v:'ghost block sm'})}`}
+  <div class="divider"></div><h4>Riwayat</h4><p class="xs mut">${it.sent} · Pengajuan dikirim oleh pemilik${it.status!=='pending'?`<br>Baru saja · ${it.status==='approved'?'Disetujui':'Ditolak'} oleh Tim Verifikasi`:''}</p></div></div>`;
+})});
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+function renderModal(){
+  const m = state.modal; const el = document.getElementById('modal-root');
+  if(!m){ el.innerHTML=''; return; }
+  let html = '';
+  if(m.type==='invite'){
+    const [role, idx] = m.arg.split('|'); const c = CANDS[role][+idx];
+    html = `<h2>Undang ${c.n.split(' ')[0]} ke "${ROLES[role].name}"</h2>${field('Pesan',ta(`Halo ${c.n.split(' ')[0]}, saya jualan keripik singkong dan sering salah catat pesanan dan stok. Pengalaman Anda terlihat pas dengan yang saya butuhkan. Mau bantu?`,{rows:4,id:'inv-msg'}),'Ditulis otomatis dari permintaan Anda. Silakan ubah.')}
+    ${kv([['Peran',ROLES[role].name],['Waktu',role==='r2'?'~6 jam/minggu · 4 minggu':'~5 jam/minggu · 4 minggu'],['Mulai','Dalam 2 minggu'],['Batas jawaban','5 hari']])}
+    <div class="row end">${B('Batal',{act:'closeModal',v:'ghost'})}${B('Kirim undangan',{act:'sendInvite',arg:m.arg,v:'pri',icon:'msg'})}</div>`;
+  } else if(m.type==='notfit'){
+    const [role, idx] = m.arg.split('|'); const c = CANDS[role][+idx];
+    html = `<h2>Kenapa ${c.n.split(' ')[0]} kurang cocok?</h2><div class="stack">${['Keahliannya tidak sesuai kebutuhan saya','Terlalu jauh / cara kerja berbeda','Waktunya kurang','Saya lebih suka yang pernah membantu usaha serupa','Lainnya'].map((t,i)=>opt(t,'',(m.pick||0)===i,'nfPick',i)).join('')}</div><p class="xs mut">Jawaban Anda membantu kami memperbaiki rekomendasi.</p><div class="row end">${B('Batal',{act:'closeModal',v:'ghost'})}${B('Sembunyikan dari daftar',{act:'hideCand',arg:m.arg,v:'pri'})}</div>`;
+  } else if(m.type==='reject'){
+    html = `<h2>Tolak pengajuan</h2><p class="sm mut">Pemilik melihat alasan ini dan bisa memperbaiki data tanpa membuat akun baru.</p><div class="stack">${REJECT_REASONS.map((t,i)=>opt(t,'',(m.pick||0)===i,'rjPick',i)).join('')}</div>${field('Catatan untuk pemilik (opsional)',ta('Mohon unggah ulang foto KTP yang lebih jelas.',{rows:2,id:'rj-note'}))}<div class="row end">${B('Batal',{act:'closeModal',v:'ghost'})}${B('Tolak pengajuan',{act:'aReject',arg:m.arg,v:'danger solid'})}</div>`;
+  } else if(m.type==='vaccept'){
+    html = `<h2>Bergabung dengan Keripik Bu Sari sebagai Operasional & data?</h2>${kv([['Waktu','~6 jam/minggu selama ~4 minggu'],['Mulai','Dalam 2 minggu'],['Rekan tim','Nadia Putri']])}${ck('Bagikan nomor WhatsApp saya ke Bu Sari dan Nadia',true,'ckToggle')}${field('Pesan untuk Bu Sari (opsional)',ta('Siap, Bu! Kita mulai dengan telepon singkat minggu ini ya.',{rows:2,id:'va-msg'}))}<div class="row end">${B('Kembali',{act:'closeModal',v:'ghost'})}${B('Terima & bergabung',{act:'volAcceptGo',v:'pri'})}</div>`;
+  } else if(m.type==='vdecline'){
+    html = `<h2>Tolak undangan ini?</h2><p class="sm mut">Beri tahu alasannya supaya kami mengundang Anda ke proyek yang lebih cocok.</p><div class="stack">${['Waktu saya tidak cukup sekarang','Tugasnya tidak sesuai keahlian saya','Kurang tertarik dengan jenis usaha ini','Saya tidak ingin mempelajari keahlian ini','Cara kerja atau lokasi','Lainnya'].map((t,i)=>opt(t,'',(m.pick||0)===i,'vdPick',i)).join('')}</div>${ck('Jeda undangan saya sampai 1 Jan 2027',false,'ckToggle')}<div class="row end">${B('Kembali',{act:'closeModal',v:'ghost'})}${B('Tolak undangan',{act:'volDeclineGo',v:'danger solid'})}</div>`;
+  }
+  el.innerHTML = `<div class="modal-bg" data-act="bgClose"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+}
+
+/* ============================================================
+   PRESENTER PANEL
+   ============================================================ */
+const PANEL_GROUPS = [
+  ['Publik',['landing','how','signup','login']],
+  ['Pemilik usaha · pendaftaran',['u-submitted','u-status','u-onboard','u-legal']],
+  ['Pemilik usaha · fitur',['u-dash','r1','r2','r3','r4','r5','u-proj','u-rec','u-vol','u-invites','u-work','u-rate','notif']],
+  ['Relawan',['v-onboard','v-confirm','v-dash','v-explore','v-opp','v-invites','v-work','v-done','v-profile']],
+  ['Admin',['a-queue','a-detail']]
+];
+const GATED = ['r-analyze','r-publish','r1','r2','r3','r4','r5','u-proj','u-rec','u-vol','u-invites','u-work','u-rate'];
+function renderPanel(){
+  const p = document.getElementById('panel'), f = document.getElementById('fab');
+  p.classList.toggle('open', !!state.ui.panel);
+  f.hidden = !!state.ui.hideFab || !!state.ui.panel || !!state.ui.mnav;
+  f.innerHTML = `${ic('grid')}<span>Panel demo</span>`;
+  const cur = S[state.screen] || {};
+  const v = state.umkm.verif;
+  p.innerHTML = `<div class="ph"><div><span class="t">Panel presentasi</span><br><b>Demo Sokongin</b></div><button class="x" data-act="panel" aria-label="Tutup panel">${ic('x')}</button></div>
+  <div class="pb">
+    ${cur.pitch?`<div class="pitch"><b>${cur.t}</b>${cur.pitch}</div>`:''}
+    <div class="pg"><span class="pgt">Status verifikasi UMKM</span><div class="pseg">${[['none','Belum'],['pending','Menunggu'],['approved','Disetujui'],['rejected','Ditolak']].map(([k,l])=>`<button class="${v===k?'on':''}" data-act="setVerif" data-arg="${k}">${l}</button>`).join('')}</div></div>
+    <div class="pg"><span class="pgt">Skenario cepat</span>
+      <button class="pbtn" data-act="scn" data-arg="new">${ic('plus')}Mulai sebagai UMKM baru (daftar)</button>
+      <button class="pbtn" data-act="scn" data-arg="pending">${ic('clock')}UMKM menunggu verifikasi</button>
+      <button class="pbtn" data-act="scn" data-arg="admin">${ic('shield')}Admin memverifikasi Bu Sari</button>
+      <button class="pbtn" data-act="scn" data-arg="ready">${ic('zap')}UMKM terverifikasi, siap minta bantuan</button>
+      <button class="pbtn" data-act="scn" data-arg="team">${ic('users')}Tim sudah terbentuk (ruang kerja)</button>
+      <button class="pbtn" data-act="scn" data-arg="vol">${ic('user')}Relawan baru (onboarding)</button>
+    </div>
+    ${PANEL_GROUPS.map(([g,ids])=>`<div class="pg"><span class="pgt">${g}</span>${ids.map(id=>`<button class="pi ${state.screen===id?'on':''}" data-pgo="${id}">${S[id].t}${GATED.includes(id)&&!verified()?`<span class="lk" title="Terkunci sampai terverifikasi">${ic('lock')}</span>`:''}</button>`).join('')}</div>`).join('')}
+    <div class="pg"><span class="pgt">Tampilan</span><div class="pseg two">${[['desktop','Desktop'],['phone','HP']].map(([k,l])=>`<button class="${state.ui.view===k?'on':''}" data-act="view" data-arg="${k}">${l}</button>`).join('')}</div>
+      <button class="pbtn" data-act="fullscreen">${ic('max')}Layar penuh</button>
+      <button class="pbtn" data-act="hideFab">${ic('eyeoff')}${state.ui.hideFab?'Tampilkan':'Sembunyikan'} tombol panel</button>
+      <button class="pbtn" data-act="reset">${ic('refresh')}Reset demo ke awal</button>
+    </div>
+  </div>
+  <div class="pf">Buka/tutup panel: <kbd>\`</kbd> atau <kbd>Ctrl</kbd> + <kbd>.</kbd> · Semua data adalah contoh.</div>`;
+}
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+const app = document.getElementById('app');
+// modals live inside #app so they stay inside the phone frame
+const mroot = document.createElement('div'); mroot.id='modal-root'; app.appendChild(mroot);
+let deferred = false;
+function render(){
+  const scr = S[state.screen] || S.landing;
+  document.getElementById('stage').classList.toggle('phone', state.ui.view==='phone');
+  app.innerHTML = scr.r();
+  if(!app.contains(mroot)) app.appendChild(mroot);
+  renderModal(); renderPanel(); save();
+}
+function softRender(){ const a = document.activeElement; if(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && app.contains(a)){ deferred = true; return; } render(); }
+document.addEventListener('focusout', ()=>{ if(deferred){ deferred=false; setTimeout(render,0); } });
+function go(id, arg){
+  if(!S[id]) return;
+  state.screen = id; if(arg!==undefined) state.arg = arg; state.modal = null; state.errors = {}; state.ui.mnav = false;
+  render(); app.scrollTop = 0;
+  if(S[id].enter && (!GATED.includes(id) || verified())) S[id].enter();
+}
+const timers = [];
+function after(ms, screen, fn){ timers.push(setTimeout(()=>{ if(state.screen===screen) fn(); }, ms)); }
+function toast(msg, action){
+  const t = document.createElement('div'); t.className='toast';
+  t.innerHTML = `${ic('bell')}<span style="flex:1">${msg}</span>${action?`<button class="btn sm" data-go="${action.go}" ${action.act?`data-act="${action.act}"`:''}>${action.label}</button>`:''}`;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(()=>t.remove(), action?7000:3600);
+}
+function notify(to,t,s,goId){ state.notifs.push({to,t,s,go:goId,u:1}); }
+function get(path){ return path.split('.').reduce((o,k)=>o[k], state); }
+function set(path,val){ const ks=path.split('.'); const last=ks.pop(); ks.reduce((o,k)=>o[k], state)[last]=val; }
+
+/* actions */
+const A = {
+  noop(){},
+  mnav(){ state.ui.mnav = !state.ui.mnav; const m = document.getElementById('mnav'); if(m) m.classList.toggle('open', state.ui.mnav); document.querySelectorAll('.hamb').forEach(b=>b.setAttribute('aria-expanded', state.ui.mnav)); document.getElementById('fab').hidden = !!(state.ui.hideFab || state.ui.panel || state.ui.mnav); },
+  ckToggle(_,el){ el.classList.toggle('on'); },
+  toast(a){ toast(a); },
+  panel(){ state.ui.panel = !state.ui.panel; renderPanel(); save(); },
+  signupAs(r){ state.su = {role:r, step:1}; go('signup'); },
+  suRole(r){ state.su.role = r; render(); },
+  suNext(){ state.su.step = state.su.role==='umkm' ? 2 : 3; render(); app.scrollTop=0; },
+  suBack(){ state.su.step = state.su.role==='umkm' ? 2 : 1; render(); },
+  suSubmitLegal(){ if(validateLegal()){ state.su.step = 3; render(); app.scrollTop=0; } },
+  suOtp(){
+    if(state.su.role==='vol'){ state.vol.ob = 0; go('v-onboard'); toast('Akun relawan dibuat'); return; }
+    submitVerification(); go('u-submitted');
+  },
+  resubmitLegal(){ if(validateLegal()){ submitVerification(); toast('Data dikirim ulang. Status kembali "Menunggu verifikasi".'); go('u-status'); } },
+  ktpUp(){ state.umkm.ktp = true; render(); },
+  toggleConsent(){ state.umkm.consent = !state.umkm.consent; render(); },
+  loginUmkm(){ if(!hasAccount()){ state.umkm.verif='pending'; state.umkm.profileDone=true; } go('u-dash'); },
+  loginVol(){ go('v-dash'); },
+  loginAdmin(){ go('a-queue'); },
+  saveProfile(){ state.umkm.profileDone = true; toast('Profil usaha disimpan'); go('u-dash'); },
+  chipToggle(_,el){ el.classList.toggle('on'); },
+  hideOk(){ state.ui.okBanner = false; render(); },
+  reqHelp(a){ state.req.help = a; render(); },
+  team(d){ state.req.team = Math.min(5, Math.max(1, state.req.team + (+d))); render(); },
+  reqAns(a){ state.req.answer = a; render(); },
+  skAgree(id){ state.req.agree[id] = state.req.agree[id] ? 0 : 1; render(); },
+  skPrio(a){ const [id,p]=a.split('|'); state.req.prio[id]=p; render(); },
+  skWhy(id){ state.req.why[id] = !state.req.why[id]; render(); },
+  reqNotify(){ state.req.notify = !state.req.notify; render(); },
+  setRole(r){ state.proj.role = r; if(state.screen!=='u-rec') go('u-rec'); else render(); },
+  openVol(a){ go('u-vol', a); },
+  openInvite(a){ state.modal = {type:'invite', arg:a}; renderModal(); },
+  openNotFit(a){ state.modal = {type:'notfit', arg:a, pick:0}; renderModal(); },
+  nfPick(i){ state.modal.pick = +i; renderModal(); },
+  hideCand(a){ const [r,i]=a.split('|'); state.proj.hidden[CANDS[r][+i].n]=1; state.modal=null; toast('Disembunyikan. Terima kasih atas masukannya.'); render(); },
+  closeModal(){ state.modal = null; renderModal(); },
+  bgClose(_,el,e){ if(e.target===el){ state.modal=null; renderModal(); } },
+  sendInvite(a){ const [r,i]=a.split('|'); state.modal=null; invite(r,+i); render(); },
+  inviteBoth(){ invite('r1',0); invite('r2',0); render(); },
+  handover(i){ state.proj.handover[+i] = state.proj.handover[+i]?0:1; render(); },
+  needOut(a){ const [k,o]=a.split('|'); state.proj.needOut[k]=o; render(); },
+  rateU(a){ const [k,n]=a.split('|'); state.proj.stars[k]=+n; render(); },
+  finishProj(){ state.proj.completed = true; notify('umkm','Proyek selesai. Sertifikat dikirim ke relawan.','Baru saja','u-work'); render(); app.scrollTop=0; },
+  readAll(to){ state.notifs.forEach(n=>{ if(n.to===to) n.u=0; }); render(); },
+  openNotif(i){ const n = state.notifs[+i]; if(!n) return; n.u = 0; go(n.go); },
+  volOb(s){ state.vol.ob = +s; render(); app.scrollTop=0; },
+  motive(a){ const [i,n]=a.split('|'); state.vol.motive[+i]=+n; render(); },
+  volConf(a){ const [id,v]=a.split('|'); state.vol.confirmed[id]=v; render(); },
+  interest(id){ state.vol.interest[id] = !state.vol.interest[id]; if(state.vol.interest[id]) toast('UMKM akan melihat bahwa Anda tertarik.'); render(); },
+  volAccept(){ state.modal = {type:'vaccept'}; renderModal(); },
+  volAcceptGo(){ state.vol.invite='accepted'; state.modal=null; state.notifs.forEach(n=>{ if(n.to==='vol'&&n.go==='v-opp') n.u=0; }); toast('Anda bergabung dengan Keripik Bu Sari'); go('v-work'); },
+  volDecline(){ state.modal = {type:'vdecline', pick:0}; renderModal(); },
+  vdPick(i){ state.modal.pick=+i; renderModal(); },
+  volDeclineGo(){ state.vol.invite='declined'; state.modal=null; toast('Undangan ditolak. Terima kasih atas alasannya.'); go('v-dash'); },
+  volTask(i){ const o=['todo','prog','done']; const cur=state.vol.tasks[+i]; state.vol.tasks[+i]=o[(o.indexOf(cur)+1)%3]; render(); },
+  volKit(i){ state.vol.kit[+i] = state.vol.kit[+i]?0:1; render(); },
+  rateV(a){ const [k,n]=a.split('|'); state.vol.stars[k]=+n; render(); },
+  addCase(){ state.vol.addedCase = true; toast('Ditambahkan ke portofolio. Profil dianalisis ulang.'); go('v-profile'); },
+  previewVol(){ go('v-preview'); },
+  aFilter(f){ state.admin.filter = f; render(); },
+  aOpen(id){ go('a-detail', id); },
+  aTick(a){ const [id,i]=a.split('|'); const t = state.admin.ticks[id] || [0,0]; t[+i] = t[+i]?0:1; state.admin.ticks[id]=t; render(); },
+  aApprove(id){ setStatus(id,'approved'); },
+  aRejectOpen(id){ state.modal = {type:'reject', arg:id, pick:0}; renderModal(); },
+  rjPick(i){ state.modal.pick=+i; renderModal(); },
+  aReject(id){ const reason = REJECT_REASONS[state.modal.pick||0]; const note = (document.getElementById('rj-note')||{}).value||''; state.modal=null; setStatus(id,'rejected',reason,note); },
+  aReset(id){ setStatus(id,'pending'); },
+  asUmkm(){ go('u-dash'); },
+  setVerif(k){
+    const u = state.umkm; u.verif = k;
+    if(k==='rejected'){ u.reason = u.reason || REJECT_REASONS[3]; }
+    if(k==='approved'){ state.ui.okBanner = true; }
+    if(k==='none'){ u.profileDone = false; }
+    if(k!=='none' && state.screen.startsWith('a-')===false && (state.screen==='landing'||state.screen==='signup')) { go('u-dash'); return; }
+    toast(`Status UMKM: ${({none:'belum daftar',pending:'menunggu verifikasi',approved:'terverifikasi',rejected:'ditolak'})[k]}`);
+    render();
+  },
+  scn(k){
+    const fresh = initial(); fresh.ui = state.ui; fresh.ui.panel = false;
+    if(k==='new'){ state = fresh; state.su={role:'umkm',step:1}; go('landing'); return; }
+    if(k==='pending'){ state = fresh; state.umkm.verif='pending'; state.umkm.profileDone=false; go('u-dash'); return; }
+    if(k==='admin'){ state.ui.panel=false; if(!hasAccount()){ state.umkm.verif='pending'; state.umkm.profileDone=true; } if(state.umkm.verif!=='pending'){ state.umkm.verif='pending'; } state.admin.ticks={}; go('a-detail','VRF-2611-021'); return; }
+    if(k==='ready'){ state = fresh; state.umkm.verif='approved'; state.umkm.profileDone=true; go('u-dash'); return; }
+    if(k==='team'){ state = fresh; Object.assign(state.umkm,{verif:'approved',profileDone:true}); state.ui.okBanner=false; Object.assign(state.proj,{published:true,recReady:true,filled:{r1:'Nadia Putri',r2:'Dimas Pratama'},inv:{'Nadia Putri':{role:'r1',status:'accepted'},'Dimas Pratama':{role:'r2',status:'accepted'}}}); go('u-work'); return; }
+    if(k==='vol'){ state.ui.panel=false; state.vol = initial().vol; go('v-onboard'); return; }
+  },
+  view(k){ state.ui.view = k; render(); },
+  fullscreen(){ const d=document.documentElement; try{ if(document.fullscreenElement) document.exitFullscreen(); else if(d.requestFullscreen) d.requestFullscreen().catch(()=>toast('Layar penuh tidak tersedia di tampilan ini. Coba buka artifact di tab baru.')); else toast('Layar penuh tidak didukung di perangkat ini.'); }catch(e){ toast('Layar penuh tidak tersedia di tampilan ini.'); } },
+  hideFab(){ state.ui.hideFab = !state.ui.hideFab; renderPanel(); save(); if(state.ui.hideFab) toast('Tombol panel disembunyikan. Tekan ` atau Ctrl + . untuk membuka panel.'); },
+  reset(){ timers.forEach(clearTimeout); const ui = state.ui; state = initial(); state.ui = {...ui, panel:false, okBanner:true}; go('landing'); toast('Demo direset'); }
+};
+
+function validateLegal(){
+  const u = state.umkm, e = {};
+  if(!/^\d{16}$/.test(u.nik)) e.nik = `NIK harus 16 digit angka (sekarang ${u.nik.length}).`;
+  if(!/^\d{13}$/.test(u.nib)) e.nib = `NIB harus 13 digit angka (sekarang ${u.nib.length}).`;
+  if(!u.ktp) e.ktp = 'Unggah foto KTP untuk verifikasi.';
+  if(!u.consent) e.consent = 'Centang pernyataan ini untuk melanjutkan.';
+  state.errors = e; if(Object.keys(e).length){ render(); return false; } return true;
+}
+function submitVerification(){
+  const u = state.umkm; u.verif='pending'; u.reason=''; u.note='';
+  delete state.admin.ticks['VRF-2611-021'];
+  notify('umkm','Data usaha Anda sedang diverifikasi','Biasanya ≤ 1×24 jam','u-status');
+}
+function setStatus(id, s, reason='', note=''){
+  if(id==='VRF-2611-021'){
+    const u = state.umkm; u.verif = s; u.reason = reason; u.note = note;
+    if(s==='approved'){ state.ui.okBanner = true; notify('umkm','Akun Anda sudah terverifikasi','Semua fitur Sokongin sudah terbuka','u-dash'); toast(`${esc(u.biz)} disetujui. Pemilik dikabari lewat WhatsApp.`,{label:'Lihat sebagai Bu Sari',go:'u-dash'}); }
+    if(s==='rejected'){ notify('umkm','Verifikasi belum berhasil: '+reason,'Perbaiki data lalu kirim ulang','u-status'); toast(`${esc(u.biz)} ditolak. Pemilik dikabari alasannya.`,{label:'Lihat sebagai Bu Sari',go:'u-dash'}); }
+  } else {
+    const it = state.admin.items.find(i=>i.id===id); if(it){ it.status = s; it.reason = reason; }
+    if(s!=='pending') toast(s==='approved'?'Pengajuan disetujui':'Pengajuan ditolak');
+  }
+  render();
+}
+function invite(role, idx){
+  const c = CANDS[role][idx]; const p = state.proj;
+  if(p.inv[c.n] || p.filled[role]) return;
+  p.inv[c.n] = {role, status:'sent'};
+  toast(`Undangan terkirim ke ${c.n}. Kami kabari saat ada jawaban.`);
+  setTimeout(()=>{
+    const i = state.proj.inv[c.n]; if(!i || i.status!=='sent') return;
+    if(c.resp==='decline'){ i.status='declined'; i.note='Waktu saya tidak cukup bulan ini.'; notify('umkm',`${c.n} menolak ${ROLES[role].name}`,'Kandidat berikutnya sudah siap','u-rec'); toast(`${c.n} menolak undangan. Kandidat berikutnya sudah siap.`,{label:'Lihat',go:'u-rec'}); }
+    else if(state.proj.filled[role]){ i.status='declined'; i.note='Peran sudah terisi.'; }
+    else { i.status='accepted'; state.proj.filled[role]=c.n; notify('umkm',`${c.n} menerima undangan untuk ${ROLES[role].name}`,'Baru saja','u-work'); toast(`${c.n} menerima undangan untuk ${ROLES[role].name}!`, teamDone()?{label:'Buka ruang kerja',go:'u-work'}:null); }
+    softRender();
+  }, 3200 + (role==='r2'?900:0));
+}
+
+/* event delegation */
+document.addEventListener('click', e => {
+  const pgo = e.target.closest('[data-pgo]');
+  if(pgo){ const id = pgo.dataset.pgo; if(id==='a-detail' && !state.arg?.startsWith?.('VRF')) state.arg = adminItems()[0]?.id; if(id==='u-vol' && !(state.arg||'').includes('|')) state.arg='r2|0'; go(id); return; }
+  const actEl = e.target.closest('[data-act]');
+  const goEl = e.target.closest('[data-go]');
+  if(actEl && (!goEl || actEl.contains(goEl) || goEl.contains(actEl))){
+    const fn = A[actEl.dataset.act];
+    if(fn){ if(actEl.dataset.act!=='bgClose') e.preventDefault(); fn(actEl.dataset.arg, actEl, e); }
+    if(goEl && goEl===actEl) go(goEl.dataset.go);
+    return;
+  }
+  if(goEl){ e.preventDefault(); go(goEl.dataset.go); }
+});
+document.addEventListener('input', e => {
+  const el = e.target; const b = el.dataset && el.dataset.bind; if(!b) return;
+  let v = el.value;
+  if(el.dataset.count){ v = v.replace(/\D/g,'').slice(0,+el.dataset.count); if(v!==el.value) el.value = v; const c = el.parentNode.querySelector('.cnt'); if(c){ c.textContent = `${v.length}/${el.dataset.count}`; c.classList.toggle('full', v.length===+el.dataset.count); } el.classList.remove('bad'); }
+  set(b, v); save();
+});
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName||'');
+  if((e.key==='`' && !/INPUT|TEXTAREA/.test(tag)) || (e.key==='.' && (e.ctrlKey||e.metaKey))){ e.preventDefault(); A.panel(); }
+  if(e.key==='Escape'){ if(state.ui.mnav){ A.mnav(); } else if(state.modal){ state.modal=null; renderModal(); } else if(state.ui.panel){ A.panel(); } }
+});
+document.getElementById('fab').addEventListener('click', e => { e.stopPropagation(); A.panel(); });
+
+render();
+if(S[state.screen].enter && (!GATED.includes(state.screen) || verified())) S[state.screen].enter();
+</script>
+
+</body></html>

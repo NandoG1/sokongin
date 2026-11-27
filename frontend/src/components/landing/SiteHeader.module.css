@@ -1,0 +1,180 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--cream-50) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: var(--header-h);
+}
+
+.links {
+  display: flex;
+  gap: 4px;
+  margin-left: 12px;
+}
+
+.link {
+  padding: 10px 14px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.link:hover {
+  color: var(--teal-800);
+  background: var(--mint-100);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.menuBtn {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--teal-900);
+  cursor: pointer;
+}
+
+.menuBtn:hover {
+  background: var(--mint-100);
+}
+
+/* Drawer (phones) */
+.drawerRoot {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 63 58 / 0.35);
+}
+
+.drawer {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: min(340px, 88vw);
+  padding: 16px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: var(--cream-50);
+  box-shadow: -12px 0 40px rgb(10 63 58 / 0.18);
+  overflow-y: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawerRoot[data-open="true"] .drawer {
+    animation: slideIn 0.22s ease-out;
+  }
+
+  .drawerRoot[data-open="true"] .scrim {
+    animation: fadeIn 0.22s ease-out;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.drawerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  margin-bottom: 12px;
+}
+
+.drawerHead .menuBtn {
+  display: grid;
+}
+
+.drawerNav {
+  display: grid;
+  gap: 4px;
+}
+
+.drawerItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  color: var(--teal-900);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.drawerItem:hover {
+  background: var(--mint-100);
+}
+
+.drawerIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--mint-100);
+  color: var(--teal-700);
+}
+
+.drawerFoot {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+@media (max-width: 860px) {
+  .links {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .login {
+    display: none;
+  }
+
+  .menuBtn {
+    display: grid;
+  }
+}
+
+@media (max-width: 380px) {
+  .actions > a {
+    display: none;
+  }
+}

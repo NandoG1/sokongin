@@ -1,0 +1,243 @@
+.section {
+  padding-block: clamp(56px, 8vw, 112px);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 48px;
+  align-items: end;
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+
+.head h2 {
+  font-size: clamp(30px, 3.6vw, 44px);
+  font-weight: 800;
+  line-height: 1.08;
+}
+
+.head p {
+  max-width: 44ch;
+  color: var(--ink-soft);
+  font-size: 18px;
+  justify-self: end;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr);
+  align-items: stretch;
+}
+
+/* Lanes */
+.lane {
+  --lane-bg: var(--mint-100);
+  --lane-ink: var(--teal-900);
+  --lane-strong: var(--teal-700);
+  padding: clamp(22px, 3vw, 36px);
+  border-radius: var(--radius-lg);
+  background: var(--lane-bg);
+  color: var(--lane-ink);
+}
+
+.lane[data-side="relawan"] {
+  --lane-bg: var(--terracotta-100);
+  --lane-ink: #3d2019;
+  --lane-strong: var(--terracotta-700);
+}
+
+.laneHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.laneHead h3 {
+  color: var(--lane-ink);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.laneIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--lane-strong);
+}
+
+.steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  padding-bottom: 18px;
+}
+
+.steps li:last-child {
+  padding-bottom: 0;
+}
+
+/* dotted route linking the step numbers */
+.steps li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 36px;
+  bottom: 2px;
+  border-left: 2px dotted color-mix(in srgb, var(--lane-strong) 45%, transparent);
+}
+
+.num {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--lane-strong);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.steps p {
+  padding-top: 5px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.steps strong {
+  font-weight: 700;
+}
+
+.rest {
+  color: color-mix(in srgb, var(--lane-ink) 72%, transparent);
+}
+
+/* Where the two sides meet */
+.join {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  row-gap: 10px;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.mark img {
+  width: 48px;
+  height: auto;
+}
+
+.arrow {
+  position: relative;
+  height: 0;
+  border-top: 2px dashed var(--teal-500);
+}
+
+.arrow[data-dir="left"] {
+  border-top-color: var(--terracotta-400);
+}
+
+.arrow::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid;
+  border-right: 2px solid;
+}
+
+.arrow[data-dir="right"]::after {
+  right: 4px;
+  color: var(--teal-500);
+  transform: rotate(45deg);
+}
+
+.arrow[data-dir="left"]::after {
+  left: 4px;
+  color: var(--terracotta-400);
+  transform: rotate(-135deg);
+}
+
+.joinLabel {
+  grid-column: 1 / -1;
+  justify-self: center;
+  color: var(--teal-900);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .head p {
+    justify-self: start;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  /* On one column the join sits between the two lanes, arrows pointing at it from above and below */
+  .join {
+    grid-template-columns: auto;
+    justify-content: center;
+    justify-items: center;
+    padding-block: 14px;
+  }
+
+  .arrow {
+    width: 0;
+    height: 26px;
+    border-top: 0;
+    border-left: 2px dashed var(--teal-500);
+  }
+
+  .arrow[data-dir="left"] {
+    order: 4;
+    border-left-color: var(--terracotta-400);
+  }
+
+  .arrow[data-dir="right"]::after {
+    top: auto;
+    right: auto;
+    bottom: 2px;
+    left: -6px;
+    transform: rotate(135deg);
+  }
+
+  .arrow[data-dir="left"]::after {
+    top: 2px;
+    left: -6px;
+    transform: rotate(-45deg);
+  }
+
+  .mark {
+    order: 2;
+  }
+
+  .joinLabel {
+    order: 3;
+    grid-column: auto;
+  }
+}
