@@ -4,15 +4,23 @@ import { LEGAL_UPDATED } from "@/content/site";
 
 export const metadata: Metadata = { title: "Kebijakan Privasi" };
 
+const TOC = [{ id: "data-yang-kami-kumpulkan", label: "Data yang kami kumpulkan" }, { id: "untuk-apa-data-dipakai", label: "Untuk apa data dipakai" }, { id: "siapa-yang-bisa-melihat-data-anda", label: "Siapa yang bisa melihat data Anda" }, { id: "layanan-pihak-ketiga", label: "Layanan pihak ketiga" }, { id: "keamanan", label: "Keamanan" }, { id: "berapa-lama-data-disimpan", label: "Berapa lama data disimpan" }, { id: "hak-anda", label: "Hak Anda" }, { id: "perubahan-kebijakan", label: "Perubahan kebijakan" }];
+
 export default function PrivacyPage() {
   return (
-    <LegalPage eyebrow="Privasi" title="Kebijakan Privasi" updated={LEGAL_UPDATED}>
-      <p>
-        Halaman ini menjelaskan data apa yang dikumpulkan Sokongin, untuk apa, siapa yang bisa melihatnya, dan apa hak Anda. Sokongin
+    <LegalPage
+      title="Kebijakan Privasi"
+      updated={LEGAL_UPDATED}
+      toc={TOC}
+      lead={
+        <>
+          Halaman ini menjelaskan data apa yang dikumpulkan Sokongin, untuk apa, siapa yang bisa melihatnya, dan apa hak Anda. Sokongin
         mempertemukan pemilik usaha mikro, kecil, dan menengah (UMKM) dengan relawan teknologi.
-      </p>
+        </>
+      }
+    >
 
-      <h2>Data yang kami kumpulkan</h2>
+      <h2 id="data-yang-kami-kumpulkan">Data yang kami kumpulkan</h2>
       <ul>
         <li>
           <b>Semua akun:</b> nama, email, dan kata sandi (disimpan sebagai hash Argon2id sehingga tidak bisa dibaca siapa pun), atau ID
@@ -34,7 +42,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>Untuk apa data dipakai</h2>
+      <h2 id="untuk-apa-data-dipakai">Untuk apa data dipakai</h2>
       <ul>
         <li>Memastikan setiap akun UMKM adalah usaha nyata (verifikasi NIK dan NIB oleh tim Sokongin).</li>
         <li>Menyimpulkan kebutuhan dan keahlian dari cerita UMKM, menganalisis pengalaman relawan, lalu mencocokkan keduanya.</li>
@@ -46,7 +54,7 @@ export default function PrivacyPage() {
         memilih siapa yang diundang, dan relawan memilih menerima atau menolak.
       </p>
 
-      <h2>Siapa yang bisa melihat data Anda</h2>
+      <h2 id="siapa-yang-bisa-melihat-data-anda">Siapa yang bisa melihat data Anda</h2>
       <ul>
         <li>
           <b>NIK, NIB, dan foto KTP</b> hanya bisa dilihat tim verifikasi Sokongin. Data ini tidak pernah ditampilkan ke relawan dan
@@ -64,7 +72,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>Layanan pihak ketiga</h2>
+      <h2 id="layanan-pihak-ketiga">Layanan pihak ketiga</h2>
       <p>Untuk menjalankan Sokongin kami memakai layanan berikut. Sebagian servernya berada di luar Indonesia.</p>
       <ul>
         <li>
@@ -86,7 +94,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>Keamanan</h2>
+      <h2 id="keamanan">Keamanan</h2>
       <ul>
         <li>Kata sandi disimpan sebagai hash Argon2id. Token sesi disimpan dalam cookie HttpOnly, dan di server hanya hash-nya yang disimpan.</li>
         <li>
@@ -96,20 +104,20 @@ export default function PrivacyPage() {
         <li>Tautan atur ulang kata sandi hanya berlaku 30 menit dan hanya bisa dipakai sekali.</li>
       </ul>
 
-      <h2>Berapa lama data disimpan</h2>
+      <h2 id="berapa-lama-data-disimpan">Berapa lama data disimpan</h2>
       <p>
         Data disimpan selama akun Anda aktif. Riwayat pengajuan verifikasi disimpan sebagai catatan pemeriksaan. Untuk menghapus akun
         beserta datanya, hubungi kami lewat <ContactEmail />.
       </p>
 
-      <h2>Hak Anda</h2>
+      <h2 id="hak-anda">Hak Anda</h2>
       <p>
         Sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi, Anda berhak meminta akses dan salinan data Anda,
         memperbaiki data yang salah, meminta penghapusan, dan menarik persetujuan. Sebagian besar data profil bisa Anda ubah sendiri di
         aplikasi. Untuk permintaan lain, kirim email ke <ContactEmail /> dari alamat email akun Anda.
       </p>
 
-      <h2>Perubahan kebijakan</h2>
+      <h2 id="perubahan-kebijakan">Perubahan kebijakan</h2>
       <p>Kalau kebijakan ini berubah, tanggal di bagian atas halaman ikut diperbarui.</p>
     </LegalPage>
   );

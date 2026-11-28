@@ -1,24 +1,33 @@
 .section {
-  padding-block: clamp(56px, 8vw, 112px);
+  padding-block: clamp(72px, 10vw, 128px);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: 32px clamp(32px, 6vw, 96px);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
   align-items: start;
+  gap: clamp(32px, 6vw, 96px);
 }
 
 .side {
   position: sticky;
   top: calc(var(--header-h) + 32px);
+  display: grid;
+  gap: 14px;
 }
 
 .side h2 {
-  margin-top: 14px;
-  font-size: clamp(30px, 3.6vw, 44px);
+  color: var(--teal-900);
+  font-size: clamp(32px, 3.8vw, 48px);
   font-weight: 800;
   line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.side a {
+  color: var(--teal-700);
+  font-weight: 700;
+  text-underline-offset: 4px;
 }
 
 .list {
@@ -31,67 +40,54 @@
 
 .item summary {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 64px;
-  padding-block: 16px;
+  gap: 24px;
+  padding: 22px 4px;
   color: var(--teal-900);
-  font-size: 18px;
+  font-size: clamp(17px, 1.5vw, 19px);
   font-weight: 700;
   line-height: 1.4;
-  list-style: none;
   cursor: pointer;
+  list-style: none;
 }
 
 .item summary::-webkit-details-marker {
   display: none;
 }
 
+/* A plain "+" that turns into "−" when open. */
+.item summary::after {
+  content: "+";
+  flex: none;
+  color: var(--teal-700);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.item[open] summary::after {
+  content: "−";
+}
+
 .item summary:hover {
   color: var(--teal-700);
 }
 
-.toggle {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--mint-100);
-  color: var(--teal-700);
-  transition: transform 0.2s ease, background-color 0.2s ease;
-}
-
-.item[open] .toggle {
-  transform: rotate(45deg);
-  background: var(--yellow-400);
-  color: var(--teal-900);
-}
-
 .item p {
   max-width: 62ch;
-  padding: 0 52px 22px 0;
+  padding: 0 4px 24px;
   color: var(--ink-soft);
-  font-size: 16px;
+  font-size: 16.5px;
   line-height: 1.65;
 }
 
 @media (max-width: 860px) {
   .grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr;
   }
 
   .side {
     position: static;
-  }
-
-  .item summary {
-    font-size: 17px;
-  }
-
-  .item p {
-    padding-right: 0;
   }
 }

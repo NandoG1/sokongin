@@ -85,9 +85,6 @@ export function SiteHeader() {
           <nav className={styles.drawerNav} aria-label="Menu">
             {nav.drawer.map((item) => (
               <Link key={item.label} href={item.href} className={styles.drawerItem} onClick={close}>
-                <span className={styles.drawerIcon}>
-                  <Icon name={item.icon} size={20} />
-                </span>
                 {item.label}
               </Link>
             ))}

@@ -1,5 +1,4 @@
-import { Icon } from "@/components/ui/Icon";
-import { Sparkle } from "@/components/ui/Sparkle";
+import Link from "next/link";
 import { faq } from "@/content/landing";
 import styles from "./Faq.module.css";
 
@@ -8,19 +7,16 @@ export function Faq() {
     <section id={faq.id} className={styles.section} aria-labelledby="faq-title">
       <div className={`container ${styles.grid}`}>
         <div className={styles.side}>
-          <Sparkle size={28} />
           <h2 id="faq-title">{faq.title}</h2>
+          <p>
+            <Link href="/kontak">{faq.more}</Link>
+          </p>
         </div>
 
         <div className={styles.list}>
           {faq.items.map((item, i) => (
             <details key={item.q} className={styles.item} open={i === 0}>
-              <summary>
-                <span>{item.q}</span>
-                <span className={styles.toggle} aria-hidden="true">
-                  <Icon name="plus" size={18} />
-                </span>
-              </summary>
+              <summary>{item.q}</summary>
               <p>{item.a}</p>
             </details>
           ))}

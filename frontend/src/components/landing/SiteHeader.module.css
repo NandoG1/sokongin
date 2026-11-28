@@ -129,7 +129,7 @@
   align-items: center;
   gap: 14px;
   min-height: 52px;
-  padding: 6px 8px;
+  padding: 6px 12px;
   border-radius: 14px;
   color: var(--teal-900);
   font-weight: 600;
@@ -138,16 +138,6 @@
 
 .drawerItem:hover {
   background: var(--mint-100);
-}
-
-.drawerIcon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--mint-100);
-  color: var(--teal-700);
 }
 
 .drawerFoot {

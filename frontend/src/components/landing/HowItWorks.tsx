@@ -14,7 +14,7 @@ export function HowItWorks() {
   const [umkm, relawan] = howItWorks.lanes;
 
   const lane = (l: Lane) => (
-    <div className={styles.lane} data-side={l.key}>
+    <div className={styles.lane} data-side={l.key} id={l.key === "relawan" ? "relawan" : undefined}>
       <div className={styles.laneHead}>
         <span className={styles.laneIcon}>
           <Icon name={l.icon} size={22} />

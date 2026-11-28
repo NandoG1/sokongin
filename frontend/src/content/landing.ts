@@ -1,7 +1,7 @@
 /**
- * All landing-page copy in one place.
- * Source of truth: prototype.html (screens "landing" and "how"). Keep the information identical
- * when editing wording; components only handle layout.
+ * All landing-page copy in one place. Components only handle layout.
+ * Facts must match what the app really does (e.g. contacts are shared by email after an
+ * invitation is accepted; there is no certificate yet).
  */
 
 export const routes = {
@@ -10,68 +10,57 @@ export const routes = {
   registerUmkm: "/register?role=umkm",
   registerVolunteer: "/register?role=relawan",
   howItWorks: "/#cara-kerja",
+  volunteers: "/#relawan",
   faq: "/#faq",
 } as const;
 
 export const nav = {
   links: [
     { label: "Cara kerja", href: routes.howItWorks },
-    { label: "Untuk relawan", href: routes.registerVolunteer },
+    { label: "Untuk relawan", href: routes.volunteers },
+    { label: "Tanya jawab", href: routes.faq },
   ],
   login: { label: "Masuk", href: routes.login },
   register: { label: "Daftar", href: routes.registerUmkm },
   drawer: [
-    { label: "Beranda", href: routes.home, icon: "home" },
-    { label: "Cara kerja & FAQ", href: routes.howItWorks, icon: "file" },
-    { label: "Untuk relawan", href: routes.registerVolunteer, icon: "heart" },
-    { label: "Masuk", href: routes.login, icon: "user" },
+    { label: "Beranda", href: routes.home },
+    { label: "Cara kerja", href: routes.howItWorks },
+    { label: "Untuk relawan", href: routes.volunteers },
+    { label: "Tanya jawab", href: routes.faq },
+    { label: "Masuk", href: routes.login },
   ],
   drawerCtas: [
-    { label: "Daftar sebagai UMKM", href: routes.registerUmkm, variant: "primary" },
+    { label: "Daftar sebagai pemilik usaha", href: routes.registerUmkm, variant: "primary" },
     { label: "Daftar sebagai relawan", href: routes.registerVolunteer, variant: "outline" },
   ],
 } as const;
 
-export const hero = {
-  badge: "Bantuan teknologi gratis untuk UMKM Indonesia",
-  title: "Ceritakan kendala usaha Anda. Kami carikan relawan yang bisa membereskannya.",
-  sub: "Tidak perlu tahu istilah teknis. AI Sokongin menerjemahkan cerita Anda jadi kebutuhan yang jelas, lalu mencocokkan relawan yang mampu dan mau membantu.",
-  ctas: [
-    { label: "Saya pemilik usaha (UMKM)", href: routes.registerUmkm, variant: "primary" },
-    { label: "Saya relawan teknologi", href: routes.registerVolunteer, variant: "outline" },
-  ],
-  trust: [
-    { icon: "shield", label: "UMKM terverifikasi NIK & NIB" },
-    { icon: "heart", label: "Gratis untuk UMKM" },
-    { icon: "users", label: "Cocok dua arah" },
-  ],
-} as const;
+/** A phrase of the owner's note. `need` marks what Sokongin understood from it. */
+export type NotePart = { text: string; need?: string };
 
-/** The sample recommendation shown in the hero (illustrative data from the prototype). */
-export const sampleMatch = {
-  label: "Contoh rekomendasi",
-  verdict: "Sangat cocok dua arah",
-  volunteer: {
-    initials: "DP",
-    name: "Dimas Pratama",
-    meta: "Relawan · Bandung · 10 jam/minggu",
-    score: 83,
+export const hero = {
+  title: "Ceritakan kendala usaha Anda. Kami carikan relawan yang bisa membereskannya.",
+  sub: "Tidak perlu tahu istilah teknis. Tulis kendalanya seperti bercerita ke teman. Kami ubah jadi kebutuhan yang jelas, lalu mencarikan relawan teknologi yang mampu dan mau membantu.",
+  primary: { label: "Daftar sebagai pemilik usaha", href: routes.registerUmkm },
+  secondary: { label: "Saya relawan teknologi", href: routes.registerVolunteer },
+  fineprint: "Gratis untuk UMKM. Setiap usaha diperiksa NIK dan NIB-nya sebelum bisa mengundang relawan.",
+  photo: {
+    src: "/images/landing/pedagang-pasar.jpg",
+    alt: "Seorang ibu pedagang sayur memilah cabai di lapaknya di pasar tradisional",
   },
-  fitTitle: "Cocok dengan kebutuhan Anda",
-  fit: [
-    { label: "Keahlian", value: 0.91 },
-    { label: "Tugas serupa", value: 0.8 },
-    { label: "Usaha serupa", value: 0.6 },
-  ],
-  interestTitle: "Minat relawan",
-  interest: [{ label: "Sesuai tujuan", value: 0.85 }],
-  interestNote: "Ingin berkembang di dasbor & otomatisasi.",
-  reasonTitle: "Alasannya",
-  reason: [
-    { kind: "need", tag: "N3", text: "Pesanan tercatat otomatis" },
-    { kind: "skill", text: "otomatisasi spreadsheet" },
-    { kind: "evidence", text: "Sistem pesanan katering (2025)" },
-  ],
+  /** The owner's own words, in handwriting; highlighted phrases became needs. */
+  note: [
+    { text: "Pembeli maunya " },
+    { text: "lihat produk", need: "N1" },
+    { text: " dan " },
+    { text: "pesan sendiri", need: "N2" },
+    { text: ". Saya sering " },
+    { text: "salah catat pesanan", need: "N3" },
+    { text: ", stok bahan baku juga " },
+    { text: "suka tiba-tiba habis", need: "N4" },
+    { text: "." },
+  ] satisfies NotePart[],
+  noteCaption: "Contoh cerita dari pemilik usaha keripik singkong rumahan.",
 } as const;
 
 export const howItWorks = {
@@ -108,55 +97,57 @@ export const howItWorks = {
   ],
 } as const;
 
-export const values = [
-  {
-    icon: "eye",
-    label: "Transparan",
-    title: "Setiap rekomendasi ada alasannya",
-    body: "Kebutuhan → keahlian → bukti dari proyek nyata relawan. Bukan skor misterius.",
-  },
-  {
-    icon: "shield",
-    label: "Aman",
-    title: "Usaha nyata, relawan tenang",
-    body: "Setiap akun UMKM diperiksa NIK dan NIB-nya oleh tim Sokongin sebelum bisa mengundang relawan.",
-  },
-  {
-    icon: "flag",
-    label: "Tuntas",
-    title: "Diserahterimakan sampai bisa jalan sendiri",
-    body: "Proyek sekali pasang selalu berakhir dengan panduan dan pelatihan untuk pemilik.",
-  },
-] as const;
+export const trust = {
+  title: "Aman untuk kedua pihak",
+  photo: { src: "/images/landing/batik-canting.jpg", alt: "Tangan perajin menorehkan malam dengan canting di atas kain batik" },
+  items: [
+    {
+      lead: "Usahanya nyata.",
+      body: "Tim Sokongin memeriksa NIK dan NIB setiap UMKM sebelum bisa mengundang relawan. Data itu tidak pernah ditampilkan ke relawan.",
+    },
+    {
+      lead: "Rekomendasinya bisa ditelusuri.",
+      body: "Kebutuhan, keahlian, lalu bukti dari proyek relawan. Bukan skor misterius.",
+    },
+    {
+      lead: "Kontak dibagikan setelah sepakat.",
+      body: "Email pemilik usaha dan relawan baru saling terlihat setelah relawan menerima undangan.",
+    },
+    {
+      lead: "Selesai sampai bisa jalan sendiri.",
+      body: "Proyek sekali pasang selalu menyertakan tugas membuat panduan dan melatih pemilik.",
+    },
+  ],
+} as const;
 
-/** From the prototype's "Cara kerja & FAQ" screen. */
 export const faq = {
   id: "faq",
-  title: "Pertanyaan yang sering diajukan",
+  title: "Tanya jawab",
+  more: "Pertanyaan lain? Kirim lewat halaman kontak.",
   items: [
     {
       q: "Apakah saya perlu paham istilah teknis?",
-      a: "Tidak. Ceritakan masalahnya, kami yang menyimpulkan keahlian yang dibutuhkan.",
-    },
-    {
-      q: "Kenapa harus mengisi NIK dan NIB?",
-      a: "Supaya relawan yakin mereka membantu usaha yang nyata. NIK dan NIB hanya dilihat oleh tim verifikasi Sokongin, tidak ditampilkan ke relawan.",
-    },
-    {
-      q: "Apa yang bisa saya lakukan selama menunggu verifikasi?",
-      a: "Anda bisa melengkapi profil usaha dan mengatur notifikasi. Membuat permintaan bantuan dan mengundang relawan terbuka setelah akun terverifikasi.",
+      a: "Tidak. Ceritakan masalahnya dengan bahasa Anda sendiri, kami yang menyimpulkan keahlian yang dibutuhkan. Anda tetap bisa mengoreksinya sebelum mencari relawan.",
     },
     {
       q: "Apakah gratis?",
-      a: "Ya, gratis untuk UMKM. Relawan menyumbangkan waktunya.",
+      a: "Ya, gratis untuk UMKM. Relawan menyumbangkan waktu dan keahliannya.",
+    },
+    {
+      q: "Kenapa harus mengisi NIK dan NIB?",
+      a: "Supaya relawan yakin mereka membantu usaha yang nyata. NIK, NIB, dan foto KTP hanya dilihat tim verifikasi Sokongin, tidak pernah ditampilkan ke relawan.",
+    },
+    {
+      q: "Apa yang bisa saya lakukan selama menunggu verifikasi?",
+      a: "Lengkapi profil usaha. Membuat permintaan bantuan dan mengundang relawan terbuka setelah akun terverifikasi, biasanya dalam satu hari. Hasilnya kami kirim lewat email.",
     },
     {
       q: "Bagaimana kecocokan ditentukan?",
-      a: "Ada dua pemeriksaan: apakah relawan bisa mengerjakannya, dan apakah relawan mau. Keduanya harus tinggi.",
+      a: "Ada dua pemeriksaan: apakah relawan mampu mengerjakannya (keahlian, tugas serupa, usaha serupa, waktu luang), dan apakah relawan mau (sesuai tujuan dan keahlian yang ingin dipelajari). Keduanya harus tinggi.",
     },
     {
-      q: "Siapa yang bisa melihat nomor WhatsApp saya?",
-      a: "Nomor Anda baru dibagikan setelah relawan menerima undangan.",
+      q: "Siapa yang bisa melihat kontak saya?",
+      a: "Email Anda baru dibagikan setelah relawan menerima undangan, dan hanya ke relawan di proyek itu.",
     },
   ],
 } as const;
@@ -171,7 +162,7 @@ export const closing = {
 } as const;
 
 export const footer = {
-  copyright: "© 2026 Sokongin · STACK 2026 · GDGoC ITB",
+  copyright: "© 2026 Sokongin. Dibuat untuk STACK 2026, GDGoC ITB.",
   links: [
     { label: "Tentang", href: "/tentang" },
     { label: "Privasi", href: "/privasi" },

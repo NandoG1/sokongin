@@ -4,7 +4,7 @@ import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { SiteHeader } from "@/components/landing/SiteHeader";
-import { Values } from "@/components/landing/Values";
+import { Trust } from "@/components/landing/Trust";
 
 export default function LandingPage() {
   return (
@@ -16,7 +16,7 @@ export default function LandingPage() {
       <main id="konten">
         <Hero />
         <HowItWorks />
-        <Values />
+        <Trust />
         <Faq />
         <ClosingCta />
       </main>
