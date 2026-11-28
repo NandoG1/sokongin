@@ -43,7 +43,7 @@ export function UmkmShell({ me, children }: { me: Me; children: ReactNode }) {
   );
 }
 
-export function VolunteerShell({ me, children }: { me: Me; children: ReactNode }) {
+export function VolunteerShell({ me, invites, children }: { me: Me; invites?: number; children: ReactNode }) {
   return (
     <>
       <a href="#konten" className="skip-link">
@@ -53,6 +53,8 @@ export function VolunteerShell({ me, children }: { me: Me; children: ReactNode }
         home="/relawan"
         nav={[
           { href: "/relawan", label: "Beranda", icon: "home" },
+          { href: "/relawan/proyek", label: "Cari proyek", icon: "search" },
+          { href: "/relawan/undangan", label: "Undangan", icon: "inbox", badge: invites || undefined },
           { href: "/relawan/profil", label: "Profil saya", icon: "user" },
         ]}
         menu={[

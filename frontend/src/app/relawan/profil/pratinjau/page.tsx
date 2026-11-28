@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: "Pratinjau profil" };
 const roleText = (r: string | null) => (r === "lead" ? "memimpin" : r === "contributor" ? "berkontribusi" : null);
 
 /** Prototype "v-preview": the profile as a business owner sees it when the volunteer is
- * recommended. Skills the volunteer marked "Tidak tepat" are left out. Match scores
- * belong to the recommendation step, which is not built yet. */
+ * recommended. Skills the volunteer marked "Tidak tepat" are left out. Match scores depend
+ * on a specific role, so they appear on the owner's recommendation page, not here. */
 export default async function PreviewPage() {
   const me = await requireRole("volunteer");
   const [view, ob, meta] = await Promise.all([

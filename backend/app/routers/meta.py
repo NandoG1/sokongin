@@ -34,6 +34,12 @@ def meta(db: DB):
         "motives": _opts(opt.MOTIVES),
         "provinces": _opts(opt.PROVINCES),
         "reject_reasons": opt.REJECT_REASONS,
+        "project_types": _opts(opt.PROJECT_TYPES),
+        "start_prefs": _opts(opt.START_PREFS),
+        "durations": _opts(opt.DURATIONS),
+        "priorities": _opts(opt.PRIORITIES),
+        "hide_reasons": opt.HIDE_REASONS,
+        "decline_reasons": opt.DECLINE_REASONS,
         "skills": [{"value": s.id, "label": s.label} for s in skills],
     }
 

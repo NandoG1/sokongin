@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { api, ApiError } from "@/lib/api";
 import type { Me } from "@/lib/types";
 
-export function LoginForm({ googleEnabled, notice }: { googleEnabled: boolean; notice: string | null }) {
+export function LoginForm({ googleEnabled, notice, info }: { googleEnabled: boolean; notice: string | null; info?: string | null }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -45,6 +45,7 @@ export function LoginForm({ googleEnabled, notice }: { googleEnabled: boolean; n
       </div>
 
       <form className={f.form} onSubmit={submit} noValidate>
+        {info ? <FormAlert tone="info">{info}</FormAlert> : null}
         {notice ? <FormAlert tone="warn">{notice}</FormAlert> : null}
         <GoogleButton
           href={`/api/auth/google/start?intent=login&remember=${remember ? "true" : "false"}`}

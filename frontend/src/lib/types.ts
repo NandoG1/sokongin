@@ -44,6 +44,12 @@ export type Meta = {
   provinces: Option[];
   reject_reasons: string[];
   skills: Option[];
+  project_types: Option[];
+  start_prefs: Option[];
+  durations: Option[];
+  priorities: Option[];
+  hide_reasons: string[];
+  decline_reasons: string[];
 };
 
 export type Submission = {
@@ -236,3 +242,230 @@ export type ProfileItem = {
 export type ProfileView = AnalysisState & { skills: ProfileSkill[]; items: ProfileItem[] };
 
 export type CvItem = Item & { type: ItemType };
+
+/* ------------------------------------------------------------------ help requests (UMKM) */
+
+export type ProjectStatus = "analyzing" | "questions" | "deriving" | "review" | "published" | "failed" | "closed";
+export type Priority = "must_have" | "nice_to_have";
+
+export type QuestionOption = { value: string; label: string; detail: string; pros: string[]; cons: string[] };
+export type Question = { id: string; question: string; about: string; need_refs: string[]; options: QuestionOption[] };
+
+export type ProjectNeed = { code: string; text: string; origin: string | null; source: "ai" | "derived" };
+
+export type ProjectSkill = {
+  skill_id: string;
+  label: string;
+  priority: Priority;
+  ai_priority: Priority | null;
+  need_refs: string[];
+  reason: string | null;
+  want: string | null;
+  can: string | null;
+  agreed: boolean;
+  source: "ai" | "owner";
+  role_id: number | null;
+};
+
+export type ProjectRole = {
+  id: number;
+  name: string;
+  hours_per_week: number;
+  skills: { skill_id: string; label: string; priority: Priority }[];
+  responsibilities: { code: string; text: string; need_refs: string[] }[];
+  filled_by: { volunteer_id: number; name: string; email: string } | null;
+  invites_pending: number;
+};
+
+export type InvitationStatus = "sent" | "accepted" | "declined" | "expired" | "withdrawn";
+
+export type Project = {
+  id: number;
+  title: string | null;
+  status: ProjectStatus;
+  stage: number;
+  stages: string[];
+  error: string | null;
+  about: string;
+  needs_text: string;
+  project_type: string;
+  team_size: number;
+  work_mode: string;
+  start_pref: string;
+  duration: string;
+  questions: Question[];
+  answers: Record<string, string>;
+  needs: ProjectNeed[];
+  skills: ProjectSkill[];
+  roles: ProjectRole[];
+  context: { domain: string | null; org_scale: string | null; end_user: string | null; constraints: string[] };
+  opportunity: { impact?: string; outputs?: string[]; practice: string[] };
+  flags: string[];
+  invitation_counts: Record<"sent" | "accepted" | "declined" | "expired", number>;
+  created_at: string;
+  published_at: string | null;
+  closed_at: string | null;
+};
+
+export type ProjectListItem = Pick<
+  Project,
+  "id" | "title" | "status" | "project_type" | "team_size" | "duration" | "created_at" | "published_at" | "roles" | "invitation_counts"
+>;
+
+export type ProjectList = {
+  items: ProjectListItem[];
+  actions: {
+    project_id: number;
+    role_id: number;
+    role_name: string;
+    status: "accepted" | "declined";
+    volunteer_name: string;
+    decline_reason: string | null;
+    responded_at: string | null;
+  }[];
+};
+
+/* ------------------------------------------------------------------ matching */
+
+export type InvitationBrief = {
+  id: number;
+  status: InvitationStatus;
+  created_at: string;
+  expires_at: string;
+  decline_reason: string | null;
+  response_note: string | null;
+};
+
+export type Facets = { skill: number; responsibility: number | null; context: number; availability: number };
+
+export type Score = {
+  facets: Facets;
+  suv: number;
+  svu: number;
+  h: number;
+  tag: string;
+  chain: string[] | null;
+  gap: string;
+  goal_text: string;
+  gate: boolean;
+  filter?: string | null;
+};
+
+export type Candidate = Omit<Score, "gate" | "filter"> & {
+  volunteer_id: number;
+  name: string;
+  city: string | null;
+  work_mode: string | null;
+  hours_per_week: number | null;
+  interested: boolean;
+  invitation: InvitationBrief | null;
+};
+
+export type TeamSuggestion = {
+  members: { role_id: number; role_name: string; volunteer_id: number; name: string }[];
+  must_covered: number;
+  must_total: number;
+  nice_covered: number;
+  nice_total: number;
+};
+
+export type Recommendations = {
+  project: Project;
+  role_id: number;
+  candidates: Candidate[];
+  counts: { checked: number; eligible: number; gate_passed: number; hidden: number };
+  weights: { method: "subjective" | "subjective+ewm"; weights: Record<string, number> };
+  team: TeamSuggestion | null;
+  hide_reasons: string[];
+};
+
+export type VolunteerForUmkm = {
+  volunteer_id: number;
+  name: string;
+  email: string | null;
+  city: string | null;
+  work_mode: string | null;
+  hours_per_week: number | null;
+  languages: string[];
+  skills: ProfileSkill[];
+  items: ProfileItem[];
+  goals: { target_role: string | null; skills_to_learn: string[]; domains: string[] };
+  role: { id: number; name: string };
+  score: Score | null;
+  invitation: InvitationBrief | null;
+  role_filled: boolean;
+  project_status: ProjectStatus;
+};
+
+export type InvitationRow = InvitationBrief & {
+  role_id: number;
+  role_name: string;
+  volunteer_id: number;
+  volunteer_name: string;
+  volunteer_email: string | null;
+  message: string | null;
+  responded_at: string | null;
+};
+
+export type ProjectCard = {
+  role_id: number;
+  project_id: number;
+  role_name: string;
+  title: string | null;
+  business: string;
+  sector: string | null;
+  city: string | null;
+  work_mode: string;
+  project_type: string;
+  duration: string;
+  hours_per_week: number;
+  skills: string[];
+};
+
+export type Opportunity = ProjectCard & {
+  practice: string[];
+  why_you: string | null;
+  why_skill: string | null;
+  suv: number;
+  svu: number;
+  h: number;
+  tag: string;
+  gate: boolean;
+  invitation: InvitationBrief | null;
+  interested: boolean;
+};
+
+export type Opportunities = {
+  profile_ready: boolean;
+  paused_until: string | null;
+  invites_waiting: number;
+  items: Opportunity[];
+};
+
+export type OpportunityDetail = Omit<ProjectCard, "skills"> & {
+  project_status: ProjectStatus;
+  about: string;
+  tasks: { code: string; text: string }[];
+  skills: { label: string; priority: Priority; mine: { status: "evidenced" | "claimed" | "learning" | "none"; level: string | null; evidence: string | null } }[];
+  context: { org_scale: string | null; end_user: string | null; constraints: string[] };
+  gain: { practice: string[]; all_skills: string[]; impact?: string | null; outputs: string[] };
+  score: Score;
+  goal_text: string;
+  other_roles: { name: string; filled_by: string | null; email: string | null }[];
+  role_filled: boolean;
+  invitation: (InvitationBrief & { message: string | null }) | null;
+  interested: boolean;
+  owner: { name: string; email: string } | null;
+  decline_reasons: string[];
+};
+
+export type VolunteerInvitation = InvitationBrief & {
+  role_id: number;
+  role_name: string;
+  business: string;
+  title: string | null;
+  message: string | null;
+  responded_at: string | null;
+};
+
+export type VolunteerInvitations = { waiting: VolunteerInvitation[]; answered: VolunteerInvitation[]; closed: VolunteerInvitation[] };

@@ -7,14 +7,18 @@ import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = { title: "Masuk" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ google?: string; reset?: string }> }) {
   const me = await getMe();
   if (me) redirect(me.home);
-  const [{ google }, meta] = await Promise.all([searchParams, getMeta()]);
+  const [{ google, reset }, meta] = await Promise.all([searchParams, getMeta()]);
 
   return (
     <AuthShell>
-      <LoginForm googleEnabled={meta.google_enabled} notice={google ? (GOOGLE_NOTICES[google] ?? null) : null} />
+      <LoginForm
+        googleEnabled={meta.google_enabled}
+        notice={google ? (GOOGLE_NOTICES[google] ?? null) : null}
+        info={reset ? "Kata sandi sudah diganti. Silakan masuk dengan kata sandi baru." : null}
+      />
     </AuthShell>
   );
 }

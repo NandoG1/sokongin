@@ -377,6 +377,196 @@ class OnboardingOut(BaseModel):
     items: dict[str, list[ItemOut]]
 
 
+# ---------------------------------------------------------------- help requests (UMKM)
+
+
+def _one_of(v: str, options: list[opt.Option], message: str) -> str:
+    if v not in opt.slugs(options):
+        raise ValueError(message)
+    return v
+
+
+class ProjectIn(BaseModel):
+    about: str = Field(max_length=1500)
+    needs: str = Field(max_length=2000)
+    project_type: str
+    team_size: int
+    work_mode: str
+    start_pref: str
+    duration: str
+
+    @field_validator("about")
+    @classmethod
+    def _about(cls, v: str) -> str:
+        v = (v or "").strip()
+        if len(v) < 10:
+            raise ValueError("Ceritakan sedikit tentang usaha Anda, minimal satu kalimat.")
+        return v
+
+    @field_validator("needs")
+    @classmethod
+    def _needs(cls, v: str) -> str:
+        v = (v or "").strip()
+        if len(v) < 15:
+            raise ValueError("Tulis apa yang ingin Anda ubah, minimal satu kalimat.")
+        return v
+
+    @field_validator("team_size")
+    @classmethod
+    def _team(cls, v: int) -> int:
+        if not 1 <= v <= 5:
+            raise ValueError("Jumlah relawan antara 1 dan 5.")
+        return v
+
+    @field_validator("project_type")
+    @classmethod
+    def _type(cls, v: str) -> str:
+        return _one_of(v, opt.PROJECT_TYPES, "Pilih jenis bantuan.")
+
+    @field_validator("work_mode")
+    @classmethod
+    def _mode(cls, v: str) -> str:
+        return _one_of(v, opt.WORK_MODES, "Pilih cara kerja.")
+
+    @field_validator("start_pref")
+    @classmethod
+    def _start(cls, v: str) -> str:
+        return _one_of(v, opt.START_PREFS, "Pilih kapan bisa mulai.")
+
+    @field_validator("duration")
+    @classmethod
+    def _duration(cls, v: str) -> str:
+        return _one_of(v, opt.DURATIONS, "Pilih perkiraan lama proyek.")
+
+
+class AnswersIn(BaseModel):
+    answers: dict[str, str] = Field(max_length=3)
+
+
+class SkillEdit(BaseModel):
+    skill_id: str = Field(max_length=60)
+    agreed: bool = True
+    priority: str = "must_have"
+
+    @field_validator("priority")
+    @classmethod
+    def _priority(cls, v: str) -> str:
+        return _one_of(v, opt.PRIORITIES, "Pilih Wajib atau Bagus jika ada.")
+
+
+class SkillAdd(SkillEdit):
+    role_id: int
+
+
+class RoleEdit(BaseModel):
+    id: int
+    name: str = Field(max_length=60)
+    hours_per_week: int
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        v = _clean(v) or ""
+        if len(v) < 2:
+            raise ValueError("Nama peran wajib diisi.")
+        return v
+
+    @field_validator("hours_per_week")
+    @classmethod
+    def _hours(cls, v: int) -> int:
+        if not 1 <= v <= 40:
+            raise ValueError("Jam per minggu antara 1 dan 40.")
+        return v
+
+
+class ReviewIn(BaseModel):
+    skills: list[SkillEdit] = Field(default_factory=list, max_length=20)
+    added: list[SkillAdd] = Field(default_factory=list, max_length=10)
+    roles: list[RoleEdit] = Field(default_factory=list, max_length=5)
+
+
+class InviteIn(BaseModel):
+    role_id: int
+    volunteer_id: int
+    message: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("message")
+    @classmethod
+    def _msg(cls, v: str | None) -> str | None:
+        return (v or "").strip() or None
+
+
+class HideIn(BaseModel):
+    role_id: int
+    volunteer_id: int
+    reason: str
+
+    @field_validator("reason")
+    @classmethod
+    def _reason(cls, v: str) -> str:
+        if v not in opt.HIDE_REASONS:
+            raise ValueError("Pilih alasannya.")
+        return v
+
+
+# ---------------------------------------------------------------- invitations (volunteer)
+
+
+class AcceptIn(BaseModel):
+    note: str | None = Field(default=None, max_length=500)
+
+    @field_validator("note")
+    @classmethod
+    def _note(cls, v: str | None) -> str | None:
+        return (v or "").strip() or None
+
+
+class DeclineIn(BaseModel):
+    reason: str
+    note: str | None = Field(default=None, max_length=500)
+    pause_until: date | None = None
+
+    @field_validator("reason")
+    @classmethod
+    def _reason(cls, v: str) -> str:
+        if v not in opt.DECLINE_REASONS:
+            raise ValueError("Pilih alasannya.")
+        return v
+
+    @field_validator("note")
+    @classmethod
+    def _note(cls, v: str | None) -> str | None:
+        return (v or "").strip() or None
+
+
+class PauseIn(BaseModel):
+    until: date | None = None
+
+
+# ---------------------------------------------------------------- password reset
+
+
+class ForgotIn(BaseModel):
+    email: EmailStr
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v: str) -> str:
+        return v.strip().lower()
+
+
+class ResetIn(BaseModel):
+    token: str = Field(min_length=10, max_length=200)
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("password")
+    @classmethod
+    def _password(cls, v: str) -> str:
+        if len(v) < 8:
+            raise ValueError("Kata sandi minimal 8 karakter.")
+        return v
+
+
 # ---------------------------------------------------------------- admin
 
 

@@ -1,0 +1,63 @@
+.main {
+  padding-block: clamp(32px, 6vw, 72px);
+}
+.article {
+  display: grid;
+  gap: 22px;
+  max-width: 760px;
+  margin-inline: auto;
+  font-size: 16.5px;
+  line-height: 1.7;
+}
+.head {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.head h1 {
+  color: var(--teal-900);
+  font-size: clamp(30px, 4.5vw, 44px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.eyebrow {
+  color: var(--teal-700);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.updated {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.article h2 {
+  margin-top: 10px;
+  color: var(--teal-900);
+  font-size: 21px;
+  font-weight: 800;
+}
+.article ul,
+.article ol {
+  display: grid;
+  gap: 6px;
+  padding-left: 22px;
+}
+.article a {
+  color: var(--teal-700);
+  font-weight: 700;
+}
+.box {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--mint-50);
+}
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

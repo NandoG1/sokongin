@@ -20,11 +20,12 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app import options as opt
-from app.ai import AiError, generate_json, generate_json_ex  # noqa: F401
+from app.ai import AiError, embed_texts, generate_json, generate_json_ex  # noqa: F401
 from app.config import get_settings
 from app.db import SessionLocal
 from app.models import (
     ItemExtraction,
+    ItemResponsibility,
     ItemType,
     Skill,
     VolunteerAnalysis,
@@ -430,6 +431,7 @@ def run_analysis(analysis_id: int) -> None:
             if item_ids:
                 db.execute(delete(ItemExtraction).where(ItemExtraction.item_id.in_(item_ids)))
             db.execute(delete(VolunteerSkillEvidence).where(VolunteerSkillEvidence.volunteer_id == a.volunteer_id))
+            db.execute(delete(ItemResponsibility).where(ItemResponsibility.volunteer_id == a.volunteer_id))
 
             per_skill: dict[str, list[float]] = {}
             for it in items:
@@ -454,6 +456,9 @@ def run_analysis(analysis_id: int) -> None:
                     db.add(VolunteerSkill(volunteer_id=a.volunteer_id, skill_id=sid, status="evidenced", claimed=False, proficiency=round(noisy_or(contribs), 4)))
 
             a.skills_dropped = dropped
+            db.flush()
+            # V4: per-item task rows + embeddings for responsibility fit in matching.
+            ensure_item_responsibilities(db, [a.volunteer_id])
             a.status, a.finished_at = "done", datetime.now(UTC)
             db.commit()
         except AiError as exc:
@@ -463,6 +468,38 @@ def run_analysis(analysis_id: int) -> None:
             log.exception("Volunteer analysis %s failed", analysis_id)
             db.rollback()
             _fail(db, analysis_id, "Terjadi kesalahan saat menganalisis. Silakan coba lagi.")
+
+
+def ensure_item_responsibilities(db: Session, volunteer_ids: list[int], attempts: int | None = None) -> None:
+    """V4 (CONTEXT §5.4): one row per tool-agnostic responsibility of every analysed item, with
+    a RETRIEVAL_DOCUMENT embedding. Creates rows missing for existing extractions (profiles
+    analysed before V4 existed) and embeds rows without a vector. An embedding failure is
+    logged; the next call (matching calls this for its candidates) tries again."""
+    if not volunteer_ids:
+        return
+    have = set(db.execute(select(ItemResponsibility.item_id).where(ItemResponsibility.volunteer_id.in_(volunteer_ids))).scalars())
+    extractions = db.execute(
+        select(ItemExtraction, VolunteerItem.volunteer_id)
+        .join(VolunteerItem, VolunteerItem.id == ItemExtraction.item_id)
+        .where(VolunteerItem.volunteer_id.in_(volunteer_ids))
+    ).all()
+    for ext, vid in extractions:
+        if ext.item_id not in have:
+            for text in ext.responsibilities or []:
+                db.add(ItemResponsibility(volunteer_id=vid, item_id=ext.item_id, analysis_id=ext.analysis_id, text=text))
+    db.flush()
+    missing = list(
+        db.execute(
+            select(ItemResponsibility).where(ItemResponsibility.volunteer_id.in_(volunteer_ids), ItemResponsibility.embedding.is_(None))
+        ).scalars()
+    )
+    if missing:
+        try:
+            for row, vec in zip(missing, embed_texts([r.text for r in missing], "RETRIEVAL_DOCUMENT", attempts=attempts)):
+                row.embedding = vec
+        except AiError as exc:
+            log.warning("Embedding volunteer tasks failed: %s", exc)
+    db.commit()
 
 
 def _fail(db: Session, analysis_id: int, message: str) -> None:

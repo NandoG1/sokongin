@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import get_settings
-from app.routers import admin, auth, meta, umkm, volunteer, volunteer_ai
+from app.routers import admin, auth, meta, opportunities, projects, umkm, volunteer, volunteer_ai
 
 settings = get_settings()
 
@@ -40,5 +40,5 @@ async def validation_error(request: Request, exc: RequestValidationError):
 
 
 # daftarin semua router di sini, kalau nambah modul baru jangan lupa ditambahin juga
-for r in (auth.router, umkm.router, volunteer.router, volunteer_ai.router, admin.router, meta.router):
+for r in (auth.router, umkm.router, projects.router, volunteer.router, volunteer_ai.router, opportunities.router, admin.router, meta.router):
     app.include_router(r)

@@ -6,23 +6,25 @@ The browser only ever talks to the Next.js origin; /api/* is rewritten to this A
 so the redirect URI is <PUBLIC_URL>/api/auth/google/callback.
 """
 
+import hashlib
 import logging
-from datetime import UTC, datetime
+import secrets
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 from authlib.integrations.starlette_client import OAuth, OAuthError
 from fastapi import APIRouter, BackgroundTasks, Request, Response
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, EmailStr, field_validator
-from sqlalchemy import select
+from sqlalchemy import delete, select, update
 from starlette.concurrency import run_in_threadpool
 
-from app import email_codes
+from app import email_codes, notify
 from app.config import get_settings
 from app.db import SessionLocal
 from app.deps import DB, ApiError, CurrentUser
-from app.models import Role, User
-from app.schemas import LoginIn, MeOut, RegisterIn
+from app.models import PasswordReset, Role, User, UserSession
+from app.schemas import ForgotIn, LoginIn, MeOut, RegisterIn, ResetIn
 from app.security import end_session, hash_password, start_session, verify_password
 from app.state import build_me
 
@@ -163,6 +165,81 @@ def email_change(body: ChangeEmailIn, user: CurrentUser, db: DB, tasks: Backgrou
         db.commit()
     email_codes.send_code(db, user, tasks, enforce_cooldown=False)
     return _status(db, user)
+
+
+# ---------------------------------------------------------------- password reset
+# OWASP Forgot Password Cheat Sheet: same response whether or not the account exists, random
+# single-use token stored hashed, short expiry, and existing sessions ended after the change.
+# https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
+
+RESET_COOLDOWN = timedelta(seconds=60)
+RESET_MAX_PER_HOUR = 3
+FORGOT_MESSAGE = "Kalau email itu terdaftar, tautan untuk mengatur ulang kata sandi sudah kami kirim. Cek juga folder Spam."
+
+
+def _reset_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _mask_email(email: str) -> str:
+    name, _, domain = email.partition("@")
+    return f"{name[:2]}{'•' * max(1, len(name) - 2)}@{domain}"
+
+
+@router.post("/password/forgot")
+def forgot_password(body: ForgotIn, db: DB, tasks: BackgroundTasks):
+    user = db.execute(select(User).where(User.email == body.email)).scalar_one_or_none()
+    if user is not None:
+        now = datetime.now(UTC)
+        recent = list(
+            db.execute(
+                select(PasswordReset.created_at)
+                .where(PasswordReset.user_id == user.id, PasswordReset.created_at > now - timedelta(hours=1))
+                .order_by(PasswordReset.created_at.desc())
+            ).scalars()
+        )
+        # Silent limits (cool-down, 3 per hour): the answer stays the same either way.
+        if len(recent) < RESET_MAX_PER_HOUR and (not recent or now - recent[0] > RESET_COOLDOWN):
+            # Only the newest link works.
+            db.execute(update(PasswordReset).where(PasswordReset.user_id == user.id, PasswordReset.used_at.is_(None)).values(used_at=now))
+            token = secrets.token_urlsafe(32)
+            db.add(PasswordReset(user_id=user.id, token_hash=_reset_hash(token), created_at=now, expires_at=now + timedelta(minutes=settings.password_reset_minutes)))
+            db.commit()
+            url = f"{settings.public_url.rstrip('/')}/atur-ulang-kata-sandi?token={token}"
+            tasks.add_task(notify.password_reset, user.email, user.full_name, url, settings.password_reset_minutes)
+    return {"message": FORGOT_MESSAGE}
+
+
+def _valid_reset(db, token: str) -> PasswordReset | None:
+    row = db.execute(select(PasswordReset).where(PasswordReset.token_hash == _reset_hash(token))).scalar_one_or_none()
+    if row is None or row.used_at is not None or row.expires_at < datetime.now(UTC):
+        return None
+    return row
+
+
+@router.get("/password/reset")
+def check_reset(token: str, db: DB):
+    """Lets the page say "link expired" before the user types a new password."""
+    row = _valid_reset(db, token)
+    if row is None:
+        return {"valid": False, "email": None}
+    return {"valid": True, "email": _mask_email(db.get(User, row.user_id).email)}
+
+
+@router.post("/password/reset", status_code=204)
+def reset_password(body: ResetIn, db: DB) -> Response:
+    row = _valid_reset(db, body.token)
+    if row is None:
+        raise ApiError(400, "Tautan ini sudah tidak berlaku. Minta tautan baru dari halaman Lupa kata sandi.")
+    user = db.get(User, row.user_id)
+    now = datetime.now(UTC)
+    user.password_hash = hash_password(body.password)
+    # Opening the link proves access to the inbox, so the address counts as verified.
+    user.email_verified_at = user.email_verified_at or now
+    row.used_at = now
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id))
+    db.commit()
+    return Response(status_code=204)
 
 
 # ---------------------------------------------------------------- Google

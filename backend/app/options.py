@@ -123,6 +123,60 @@ CONSTRAINTS: Final[list[Option]] = [
 ]
 
 # alasan tolak yang bisa dipilih admin, dicek juga di RejectIn (schemas.py)
+# ---------------------------------------------------------------- help request (prototype r1)
+
+PROJECT_TYPES: Final[list[Option]] = [
+    ("one_off", "Sekali pasang"),
+    ("long_term", "Bantuan berkelanjutan"),
+]
+
+START_PREFS: Final[list[Option]] = [
+    ("within_2_weeks", "Dalam 2 minggu"),
+    ("next_month", "Bulan depan"),
+    ("flexible", "Fleksibel"),
+]
+
+DURATIONS: Final[list[Option]] = [
+    ("2_weeks", "Sekitar 2 minggu"),
+    ("4_weeks", "Sekitar 4 minggu"),
+    ("2_months", "Sekitar 2 bulan"),
+]
+DURATION_WEEKS: Final[dict[str, int]] = {"2_weeks": 2, "4_weeks": 4, "2_months": 8}
+
+PRIORITIES: Final[list[Option]] = [
+    ("must_have", "Wajib"),
+    ("nice_to_have", "Bagus jika ada"),
+]
+
+# Prototype modal "notfit" (UMKM hides a candidate) and "vdecline" (volunteer declines).
+HIDE_REASONS: Final[list[str]] = [
+    "Keahliannya tidak sesuai kebutuhan saya",
+    "Terlalu jauh / cara kerja berbeda",
+    "Waktunya kurang",
+    "Saya lebih suka yang pernah membantu usaha serupa",
+    "Lainnya",
+]
+
+DECLINE_REASONS: Final[list[str]] = [
+    "Waktu saya tidak cukup sekarang",
+    "Tugasnya tidak sesuai keahlian saya",
+    "Kurang tertarik dengan jenis usaha ini",
+    "Saya tidak ingin mempelajari keahlian ini",
+    "Cara kerja atau lokasi",
+    "Lainnya",
+]
+
+# Goal fit (S_vu): skills that move a volunteer toward their target role. Proposed mapping,
+# written for the provisional skill list; extend it together with the taxonomy.
+TARGET_ROLE_SKILLS: Final[dict[str, set[str]]] = {
+    "data_analyst": {"data_dashboard", "spreadsheet_automation", "google_apps_script", "digital_bookkeeping", "inventory_tracking"},
+    "web_developer": {"web_development", "nocode_website", "marketplace_setup", "digital_payment", "seo"},
+    "mobile_developer": {"flutter", "web_development", "digital_payment"},
+    "ui_ux_designer": {"ui_ux_design", "graphic_design", "nocode_website", "product_catalog_setup"},
+    "digital_marketer": {"social_media_marketing", "copywriting", "seo", "marketplace_setup", "product_photography", "video_editing", "whatsapp_business_integration"},
+    "ml_engineer": {"nlp_ml", "data_dashboard"},
+}
+
 REJECT_REASONS: Final[list[str]] = [
     "NIK tidak sesuai dengan foto KTP",
     "NIB tidak ditemukan atau tidak aktif di OSS",

@@ -3,8 +3,8 @@ import { UmkmShell } from "@/components/app/shells";
 import { ButtonLink } from "@/components/ui/Button";
 import type { Me } from "@/lib/types";
 
-/** Prototype "locked" wrapper: what a feature page shows before verification. Once the
- * account is verified the feature itself is not built yet in this version, so say so. */
+/** Prototype "locked" wrapper: what a feature page shows before verification. Pages render it
+ * only while the account is not approved; the last branch is a fallback. */
 export function LockedFeature({ me, title }: { me: Me; title: string }) {
   const v = me.umkm?.verification;
   let body;
@@ -49,8 +49,8 @@ export function LockedFeature({ me, title }: { me: Me; title: string }) {
     );
   } else {
     body = (
-      <Empty icon="zap" title={`${title} sedang kami siapkan`} action={<ButtonLink href="/umkm">Kembali ke beranda</ButtonLink>}>
-        Akun Anda sudah terverifikasi. Fitur ini belum tersedia di versi Sokongin saat ini.
+      <Empty icon="zap" title={`${title} sudah terbuka`} action={<ButtonLink href="/umkm">Kembali ke beranda</ButtonLink>}>
+        Akun Anda sudah terverifikasi. Muat ulang halaman ini untuk membukanya.
       </Empty>
     );
   }

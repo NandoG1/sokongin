@@ -9,6 +9,7 @@ from datetime import date, datetime
 
 from sqlalchemy import (
     ARRAY,
+    REAL,
     Boolean,
     CheckConstraint,
     Date,
@@ -20,6 +21,7 @@ from sqlalchemy import (
     SmallInteger,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -226,6 +228,8 @@ class VolunteerProfile(Base):
     motive_social: Mapped[int | None] = mapped_column(SmallInteger)
     # Last onboarding step the volunteer reached (0-5), so they can resume.
     onboarding_step: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0")
+    # "Jeda undangan saya sampai ...": not recommended to UMKM until this date (inclusive).
+    invites_paused_until: Mapped[date | None] = mapped_column(Date)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -342,3 +346,192 @@ class SkillFeedback(Base):
     analysis_id: Mapped[int | None] = mapped_column(ForeignKey("volunteer_analyses.id", ondelete="SET NULL"))
     verdict: Mapped[str] = mapped_column(String(20))  # correct | incorrect
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ItemResponsibility(Base):
+    """V4: one tool-agnostic responsibility of a volunteer item with its embedding
+    (RETRIEVAL_DOCUMENT). Compared only with role responsibilities (CONTEXT §7.3)."""
+
+    __tablename__ = "item_responsibilities"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    volunteer_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    item_id: Mapped[int] = mapped_column(ForeignKey("volunteer_items.id", ondelete="CASCADE"), index=True)
+    analysis_id: Mapped[int] = mapped_column(ForeignKey("volunteer_analyses.id", ondelete="CASCADE"))
+    text: Mapped[str] = mapped_column(Text)
+    # Unit-length vector, so cosine similarity is a plain dot product. Null until embedded.
+    embedding: Mapped[list[float] | None] = mapped_column(ARRAY(REAL))
+
+
+# ---------------------------------------------------------------- UMKM help requests (U0–U5)
+
+
+class Project(Base):
+    """One help request ("permintaan bantuan"). Status flow:
+    analyzing (U1+U2) -> questions -> deriving (U3+U4) -> review (U5) -> published -> closed,
+    or failed at either AI step (retry restarts that step)."""
+
+    __tablename__ = "projects"
+    __table_args__ = (
+        CheckConstraint("team_size BETWEEN 1 AND 5", name="ck_project_team_size"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    umkm_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str | None] = mapped_column(String(120))
+    # U0: the owner's own words.
+    about: Mapped[str] = mapped_column(Text)
+    needs_text: Mapped[str] = mapped_column(Text)
+    project_type: Mapped[str] = mapped_column(String(20))  # one_off | long_term
+    team_size: Mapped[int] = mapped_column(SmallInteger)
+    work_mode: Mapped[str] = mapped_column(String(20))  # remote | onsite | hybrid
+    start_pref: Mapped[str] = mapped_column(String(20))
+    duration: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), default="analyzing", index=True)
+    stage: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0")
+    error: Mapped[str | None] = mapped_column(Text)
+    model: Mapped[str | None] = mapped_column(String(80))
+    # U2: [{id, question, about, need_refs, options: [{value, label, detail, pros, cons}]}]
+    questions: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
+    answers: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")
+    # Contradictions and validation notes shown to the owner (U1/U3 code checks).
+    flags: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
+    # U4 project context: {domain, org_scale, end_user, constraints[]} (same enums as volunteer items).
+    context: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")
+    # U4 opportunity profile written by the model: {impact, outputs[]}. Skills exercised come from roles.
+    opportunity: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")
+    raw: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")  # model output, for auditing
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    umkm: Mapped[User] = relationship()
+    needs: Mapped[list["ProjectNeed"]] = relationship(order_by="ProjectNeed.position", cascade="all, delete-orphan")
+    roles: Mapped[list["ProjectRole"]] = relationship(order_by="ProjectRole.position", cascade="all, delete-orphan")
+    skills: Mapped[list["ProjectSkill"]] = relationship(order_by="ProjectSkill.position", cascade="all, delete-orphan")
+
+
+class ProjectNeed(Base):
+    """U1 atomic need (N1, N2, ...). `source` = ai, or derived for the handover /
+    maintenance need added in code from project_type (D5)."""
+
+    __tablename__ = "project_needs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    code: Mapped[str] = mapped_column(String(8))
+    text: Mapped[str] = mapped_column(String(300))
+    origin: Mapped[str | None] = mapped_column(String(300))
+    source: Mapped[str] = mapped_column(String(20), default="ai")
+    position: Mapped[int] = mapped_column(SmallInteger, default=0)
+
+
+class ProjectRole(Base):
+    """U4 role: one matching query (D6). Roles = team_size."""
+
+    __tablename__ = "project_roles"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(SmallInteger, default=0)
+    name: Mapped[str] = mapped_column(String(120))
+    hours_per_week: Mapped[int] = mapped_column(SmallInteger)
+
+    responsibilities: Mapped[list["RoleResponsibility"]] = relationship(
+        order_by="RoleResponsibility.id", cascade="all, delete-orphan"
+    )
+
+
+class ProjectSkill(Base):
+    """U3 derived skill with traceability (need_refs) and the owner's U5 decision.
+    `ai_priority` keeps the model's original priority to measure "% left unchanged" (§4.7)."""
+
+    __tablename__ = "project_skills"
+    __table_args__ = (UniqueConstraint("project_id", "skill_id", name="uq_project_skill"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    role_id: Mapped[int | None] = mapped_column(ForeignKey("project_roles.id", ondelete="SET NULL"))
+    skill_id: Mapped[str] = mapped_column(ForeignKey("skills.id", ondelete="CASCADE"))
+    priority: Mapped[str] = mapped_column(String(20))  # must_have | nice_to_have
+    ai_priority: Mapped[str | None] = mapped_column(String(20))
+    need_refs: Mapped[list[str]] = mapped_column(ARRAY(String(8)), default=list, server_default="{}")
+    reason: Mapped[str | None] = mapped_column(Text)
+    # Lay-language halves of "Karena Anda ingin <want> -> Anda butuh orang yang bisa <can>".
+    want: Mapped[str | None] = mapped_column(String(300))
+    can: Mapped[str | None] = mapped_column(String(300))
+    agreed: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    source: Mapped[str] = mapped_column(String(20), default="ai")  # ai | owner
+    position: Mapped[int] = mapped_column(SmallInteger, default=0)
+
+    skill: Mapped[Skill] = relationship()
+
+
+class RoleResponsibility(Base):
+    """U4 tool-agnostic task of a role (R1, R2, ...), embedded as RETRIEVAL_QUERY."""
+
+    __tablename__ = "role_responsibilities"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    role_id: Mapped[int] = mapped_column(ForeignKey("project_roles.id", ondelete="CASCADE"), index=True)
+    code: Mapped[str] = mapped_column(String(8))
+    text: Mapped[str] = mapped_column(String(300))
+    need_refs: Mapped[list[str]] = mapped_column(ARRAY(String(8)), default=list, server_default="{}")
+    embedding: Mapped[list[float] | None] = mapped_column(ARRAY(REAL))
+
+
+class Invitation(Base):
+    """UMKM -> volunteer invitation for one role. Status: sent | accepted | declined |
+    expired (not answered in time) | withdrawn (role filled by someone else)."""
+
+    __tablename__ = "invitations"
+    __table_args__ = (UniqueConstraint("role_id", "volunteer_id", name="uq_invitation_role_volunteer"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    role_id: Mapped[int] = mapped_column(ForeignKey("project_roles.id", ondelete="CASCADE"), index=True)
+    volunteer_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    status: Mapped[str] = mapped_column(String(20), default="sent", index=True)
+    message: Mapped[str | None] = mapped_column(Text)
+    decline_reason: Mapped[str | None] = mapped_column(String(120))
+    response_note: Mapped[str | None] = mapped_column(Text)
+    # Match scores at the moment of inviting (facets, S_uv, S_vu, H), for later evaluation.
+    scores: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    project: Mapped[Project] = relationship()
+    role: Mapped[ProjectRole] = relationship()
+    volunteer: Mapped[User] = relationship()
+
+
+class MatchEvent(Base):
+    """Feedback log from day one (CONTEXT §7.3, §9.5): invited, accepted, declined,
+    expired, withdrawn, hidden (UMKM "Tidak cocok"), interested (volunteer "Saya tertarik")."""
+
+    __tablename__ = "match_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    role_id: Mapped[int | None] = mapped_column(ForeignKey("project_roles.id", ondelete="CASCADE"))
+    volunteer_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    event: Mapped[str] = mapped_column(String(20))
+    reason: Mapped[str | None] = mapped_column(String(200))
+    value: Mapped[float | None]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class PasswordReset(Base):
+    """Single-use reset token; only its SHA-256 is stored (OWASP Forgot Password Cheat Sheet)."""
+
+    __tablename__ = "password_resets"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

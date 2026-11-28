@@ -3,11 +3,12 @@
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, BackgroundTasks
 from fastapi.responses import FileResponse
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
+from app import notify
 from app import options as opt
 from app.checks import Check, nib_check, nik_checks
 from app.deps import DB, AdminUser, ApiError
@@ -239,22 +240,26 @@ def _decide(db: Session, admin: User, sub: Sub, status: VerificationStatus, acti
 
 
 @router.post("/verifications/{sub_id}/approve")
-def approve(sub_id: int, body: ApproveIn, admin: AdminUser, db: DB):
+def approve(sub_id: int, body: ApproveIn, admin: AdminUser, db: DB, tasks: BackgroundTasks):
     sub = _get(db, sub_id)
     if sub.status != VerificationStatus.pending:
         raise ApiError(409, "Hanya pengajuan berstatus menunggu yang bisa disetujui.")
     if not (body.nik_matches_ktp and body.nib_active):
         raise ApiError(422, "Centang kedua pemeriksaan manual sebelum menyetujui.")
+    owner = (sub.user.email, sub.user.full_name, sub.business_name)
     _decide(db, admin, sub, VerificationStatus.approved, VerificationAction.approved)
+    tasks.add_task(notify.verification_approved, *owner)
     return get_verification(sub_id, admin, db)
 
 
 @router.post("/verifications/{sub_id}/reject")
-def reject(sub_id: int, body: RejectIn, admin: AdminUser, db: DB):
+def reject(sub_id: int, body: RejectIn, admin: AdminUser, db: DB, tasks: BackgroundTasks):
     sub = _get(db, sub_id)
     if sub.status != VerificationStatus.pending:
         raise ApiError(409, "Hanya pengajuan berstatus menunggu yang bisa ditolak.")
+    owner = (sub.user.email, sub.user.full_name, sub.business_name)
     _decide(db, admin, sub, VerificationStatus.rejected, VerificationAction.rejected, body.reason, body.note)
+    tasks.add_task(notify.verification_rejected, *owner, body.reason, body.note)
     return get_verification(sub_id, admin, db)
 
 

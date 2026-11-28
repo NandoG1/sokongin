@@ -3,10 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { Banner, Card, Grid, IconTile, Page, PageHead, Pill, Timeline, verificationSteps } from "@/components/app/ui";
 import { UmkmShell } from "@/components/app/shells";
+import { ProjectStatusPill } from "@/components/match/parts";
+import m from "@/components/match/match.module.css";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { firstName } from "@/lib/format";
-import { requireUmkm } from "@/lib/server";
+import { load, requireUmkm } from "@/lib/server";
+import type { ProjectList } from "@/lib/types";
 import s from "./umkm.module.css";
 
 export const metadata: Metadata = { title: "Beranda" };
@@ -141,18 +144,69 @@ export default async function UmkmDashboard({ searchParams }: { searchParams: Pr
     );
   }
 
+  const { items: projects, actions } = await load<ProjectList>("/api/umkm/projects");
+  const open = projects.filter((p) => p.status !== "closed");
+
   return (
     <UmkmShell me={me}>
       <Page>
         {head}
         {saved}
-        <Banner tone="ok" icon="shield" title="Akun Anda sudah terverifikasi">
-          Semua fitur Sokongin terbuka. Yuk mulai ceritakan masalah usaha Anda.
-        </Banner>
+        {projects.length ? null : (
+          <Banner tone="ok" icon="shield" title="Akun Anda sudah terverifikasi">
+            Semua fitur Sokongin terbuka. Yuk mulai ceritakan masalah usaha Anda.
+          </Banner>
+        )}
+
+        {actions.length ? (
+          <Card tone="highlight" title="Perlu tindakan Anda">
+            <div className={m.divided} style={{ display: "grid", gap: 12 }}>
+              {actions.slice(0, 3).map((a) => (
+                <div key={`${a.role_id}-${a.volunteer_name}`} className={m.between}>
+                  <span>
+                    <b>{a.volunteer_name}</b>{" "}
+                    {a.status === "accepted" ? `menerima undangan untuk ${a.role_name}.` : `menolak ${a.role_name}: "${a.decline_reason}". Kandidat berikutnya sudah siap.`}
+                  </span>
+                  <ButtonLink
+                    href={a.status === "accepted" ? `/umkm/proyek/${a.project_id}` : `/umkm/proyek/${a.project_id}/rekomendasi?peran=${a.role_id}`}
+                    size="sm"
+                    variant="outline"
+                  >
+                    {a.status === "accepted" ? "Lihat tim" : "Pilih lagi"}
+                  </ButtonLink>
+                </div>
+              ))}
+            </div>
+          </Card>
+        ) : null}
+
+        {open.length ? (
+          <Card title="Permintaan saya" action={<ButtonLink href="/umkm/proyek" size="sm" variant="ghost">Lihat semua</ButtonLink>}>
+            <div className={m.list}>
+              {open.slice(0, 3).map((p) => (
+                <Link key={p.id} href={`/umkm/proyek/${p.id}`} className={m.rowLink}>
+                  <div className={m.rowHead}>
+                    <h3>{p.title ?? "Permintaan sedang dibaca…"}</h3>
+                    <ProjectStatusPill status={p.status} teamDone={p.roles.length > 0 && p.roles.every((r) => r.filled_by)} />
+                  </div>
+                  {p.roles.length ? (
+                    <div className={m.pills}>
+                      {p.roles.map((r) => (
+                        <Pill key={r.id} tone={r.filled_by ? "ok" : "neutral"}>
+                          {r.name}: {r.filled_by ? `✓ ${r.filled_by.name.split(" ")[0]}` : r.invites_pending ? `${r.invites_pending} undangan menunggu` : "belum terisi"}
+                        </Pill>
+                      ))}
+                    </div>
+                  ) : null}
+                </Link>
+              ))}
+            </div>
+          </Card>
+        ) : null}
 
         <section className={s.ask} aria-labelledby="ask-title">
           <div>
-            <h2 id="ask-title">Apa yang memperlambat usaha Anda?</h2>
+            <h2 id="ask-title">{projects.length ? "Ada masalah lain yang ingin dibereskan?" : "Apa yang memperlambat usaha Anda?"}</h2>
             <p>
               Ceritakan dengan bahasa sehari-hari, seperti bercerita ke teman. Kami yang menyimpulkan bantuan teknologi
               seperti apa yang Anda butuhkan.

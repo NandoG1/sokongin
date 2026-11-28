@@ -59,6 +59,12 @@ class Settings(BaseSettings):
     gemini_fallback_model: str = ""
     gemini_timeout_seconds: int = 40
     gemini_attempts_per_model: int = 3
+    # Embeddings for responsibility fit (V4 / role tasks). 768 dims, normalised in code.
+    gemini_embedding_model: str = "gemini-embedding-001"
+
+    # Matching and accounts.
+    invitation_days: int = 5
+    password_reset_minutes: int = 30
     # Test-only: deterministic keyword-based stand-in for Gemini. Never enable in production.
     gemini_fake: bool = False
 

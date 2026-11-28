@@ -12,8 +12,10 @@ Resilience (Gemini models are sometimes overloaded: 503 "high demand", 504 "dead
   next items of the same analysis go straight to the model that works.
 """
 
+import hashlib
 import json
 import logging
+import math
 import random
 import re
 import threading
@@ -159,3 +161,76 @@ def generate_json_ex(
     if last_code == -1:
         raise AiError("Jawaban AI tidak bisa dibaca. Coba analisis ulang.")
     raise AiError("Server Gemini sedang penuh. Kami sudah mencoba beberapa kali dan memakai model cadangan. Coba lagi beberapa menit lagi.")
+
+
+# ------------------------------------------------------------------ embeddings (CONTEXT §7.2)
+
+EMBED_DIMS = 768
+_EMBED_BATCH = 50
+_WORD = re.compile(r"[a-z0-9]+")
+
+
+def _unit(values: list[float]) -> list[float]:
+    # Truncated (768-dim) Gemini embeddings are not normalised by the API; normalise here so
+    # cosine similarity is a dot product.
+    n = math.sqrt(sum(x * x for x in values)) or 1.0
+    return [x / n for x in values]
+
+
+def _fake_vector(text: str) -> list[float]:
+    """GEMINI_FAKE stand-in: hashed bag of words, so texts sharing words are similar."""
+    v = [0.0] * EMBED_DIMS
+    for w in _WORD.findall(text.lower()):
+        v[int(hashlib.md5(w.encode()).hexdigest()[:8], 16) % EMBED_DIMS] += 1.0
+    if not any(v):
+        v[0] = 1.0
+    return _unit(v)
+
+
+def embed_texts(texts: list[str], task_type: str, attempts: int | None = None) -> list[list[float]]:
+    """Unit-length embeddings, one per text. task_type: RETRIEVAL_QUERY for UMKM role tasks,
+    RETRIEVAL_DOCUMENT for volunteer item tasks (https://ai.google.dev/gemini-api/docs/embeddings).
+    `attempts` lowers the retry count on request paths that must stay fast."""
+    if not texts:
+        return []
+    settings = get_settings()
+    tries = attempts or settings.gemini_attempts_per_model
+    if settings.gemini_fake:
+        return [_fake_vector(t) for t in texts]
+    if not settings.gemini_api_key:
+        raise AiError("Analisis AI belum aktif: GEMINI_API_KEY belum diisi di server.")
+    from google.genai import errors, types
+
+    config = types.EmbedContentConfig(task_type=task_type, output_dimensionality=EMBED_DIMS)
+    out: list[list[float]] = []
+    for start in range(0, len(texts), _EMBED_BATCH):
+        chunk = texts[start : start + _EMBED_BATCH]
+        for attempt in range(tries):
+            last = attempt == tries - 1
+            try:
+                resp = _client().models.embed_content(model=settings.gemini_embedding_model, contents=chunk, config=config)
+                vectors = [_unit(list(e.values or [])) for e in (resp.embeddings or [])]
+                if len(vectors) != len(chunk):
+                    raise AiError("Jumlah embedding dari Gemini tidak sesuai.")
+                out.extend(vectors)
+                break
+            except errors.APIError as exc:
+                code = getattr(exc, "code", None)
+                log.warning("Gemini embedding error %s (attempt %s): %s", code, attempt + 1, getattr(exc, "message", exc))
+                if code in RETRYABLE and not last:
+                    wait = _retry_delay(exc) if code == 429 else None
+                    if wait is not None and wait <= MAX_QUOTA_WAIT:
+                        time.sleep(wait + 1)
+                    else:
+                        _sleep_backoff(attempt)
+                    continue
+                raise AiError("Gagal membuat embedding di Gemini. Coba lagi beberapa menit lagi.") from exc
+            except AiError:
+                raise
+            except Exception as exc:  # timeouts, network errors
+                log.warning("Gemini embedding call failed (attempt %s): %r", attempt + 1, exc)
+                if not last:
+                    _sleep_backoff(attempt)
+                    continue
+                raise AiError("Gagal membuat embedding di Gemini. Coba lagi beberapa menit lagi.") from exc
+    return out

@@ -89,11 +89,17 @@ def _label(options: list[opt.Option], value: str | None) -> str | None:
 @router.get("/profile-view")
 def profile_view(user: VolunteerUser, db: DB):
     """Everything v-confirm, v-profile and v-preview need, from the stored analysis."""
-    items = an.load_items(db, user.id)
+    return {**_analysis_out(db, user, an.current_analysis(db, user.id)), **profile_data(db, user.id)}
+
+
+def profile_data(db, user_id: int) -> dict:
+    """Skills (with evidence quotes) and items (with lenses) of one volunteer. Also used for
+    the UMKM's view of a recommended volunteer (prototype u-vol)."""
+    items = an.load_items(db, user_id)
     by_id = {i.id: i for i in items}
     labels = dict(db.execute(select(Skill.id, Skill.label)).all())
-    rows = list(db.execute(select(VolunteerSkill).where(VolunteerSkill.volunteer_id == user.id)).scalars())
-    evidence = list(db.execute(select(VolunteerSkillEvidence).where(VolunteerSkillEvidence.volunteer_id == user.id)).scalars())
+    rows = list(db.execute(select(VolunteerSkill).where(VolunteerSkill.volunteer_id == user_id)).scalars())
+    evidence = list(db.execute(select(VolunteerSkillEvidence).where(VolunteerSkillEvidence.volunteer_id == user_id)).scalars())
     # [-1] itu cuma pengganjal biar IN () gak kosong kalau relawan belum punya item
     extractions = {
         e.item_id: e
@@ -154,7 +160,7 @@ def profile_view(user: VolunteerUser, db: DB):
                 },
             }
         )
-    return {**_analysis_out(db, user, an.current_analysis(db, user.id)), "skills": skills, "items": out_items}
+    return {"skills": skills, "items": out_items}
 
 
 class FeedbackIn(BaseModel):

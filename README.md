@@ -6,7 +6,7 @@ STACK 2026 hackathon (GDGoC ITB). Design baseline: `CONTEXT_SOKONGIN.md`; clicka
 | Folder | What |
 |---|---|
 | `frontend/` | Next.js 16 web app: landing, login/registration, UMKM / volunteer / admin pages |
-| `backend/` | FastAPI + PostgreSQL API: accounts, Google sign-in, UMKM verification, volunteer onboarding |
+| `backend/` | FastAPI + PostgreSQL API: accounts, UMKM verification, volunteer profiles, help requests, matching, invitations, email notifications |
 
 ## Run everything locally
 
@@ -38,6 +38,18 @@ STACK 2026 hackathon (GDGoC ITB). Design baseline: `CONTEXT_SOKONGIN.md`; clicka
   verbatim evidence quotes, proficiency, confirmation, profile tabs and the "as a UMKM sees it" preview.
 - Admin queue with counts, filters and search; submission detail with KTP photo, automatic checks,
   two required manual checks, approve / reject with reason / undo, and full history.
+- Help requests (verified UMKM): the owner describes the problem in their own words; Gemini splits it
+  into atomic needs, asks at most 3 questions when the answer changes the skills, derives skills with
+  `need_refs`, splits the work into roles with tool-free tasks; the owner checks and corrects, then
+  publishes.
+- Matching per role: hard filters, must-have gate, five facet scores, two-way score (harmonic mean of
+  "can do it" and "wants it"), the reason chain need → skill → evidence, gaps and a team suggestion.
+  Invitations with a 5-day deadline; volunteers browse matching projects, signal interest, accept or
+  decline (with an optional pause). Emails are shared only after acceptance.
+- Email notifications (verification result, request ready, invitation, acceptance, decline, interest,
+  password reset), password reset, and the Tentang / Privasi / Syarat / Kontak pages.
 
-Help requests, recommendations/matching, invitations, notifications and password reset are not
-built yet.
+Not built yet: the shared workspace after a team is formed (tasks, handover checklist, rating,
+certificate), in-app notifications, Gemini re-ranking of the top candidates (Stage G) and hybrid
+retrieval (Stage E). See `backend/README.md` for the matching details and the deviations from the
+design baseline.
