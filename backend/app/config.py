@@ -35,13 +35,17 @@ class Settings(BaseSettings):
     # batas ukuran foto KTP 5 MB, harus sama kayak pesan error di storage.py
     ktp_max_bytes: int = 5 * 1024 * 1024
 
-    # Outgoing email (verification codes). Empty SMTP_HOST = development mode: the code is
-    # printed in the backend terminal instead of being sent.
+    # Outgoing email (verification codes). Neither BREVO_API_KEY nor SMTP_HOST = development
+    # mode: the code is printed in the backend terminal instead of being sent.
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = ""
+    # Brevo HTTPS API, used instead of SMTP when set (Railway blocks SMTP below the Pro plan).
+    # BREVO_SENDER must be a sender address verified in Brevo.
+    brevo_api_key: str = ""
+    brevo_sender: str = ""
     email_code_minutes: int = 10
     email_code_max_attempts: int = 5
     email_resend_seconds: int = 60
@@ -74,7 +78,7 @@ class Settings(BaseSettings):
 
     @property
     def email_enabled(self) -> bool:
-        return bool(self.smtp_host)
+        return bool(self.brevo_api_key or self.smtp_host)
 
     @property
     def ai_enabled(self) -> bool:

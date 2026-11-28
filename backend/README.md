@@ -51,6 +51,7 @@ Interactive API docs: http://127.0.0.1:8010/docs
 | `COOKIE_SECURE` | `true` when served over HTTPS. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Without them the Google button shows "not enabled". |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Sends the verification codes. Empty `SMTP_HOST` = development mode: the code is printed in the API terminal (look for `DEV EMAIL`). Port 465 uses SSL, anything else STARTTLS. |
+| `BREVO_API_KEY`, `BREVO_SENDER` | Sends the codes through Brevo's HTTPS API instead of SMTP (takes precedence when set). Use this on Railway, which blocks outbound SMTP below the Pro plan. The sender must be verified in Brevo, and API IP blocking must be off (Railway's outbound IP changes). Delivery errors are logged as `Brevo rejected the email ...`. |
 | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | Volunteer profile analysis and CV import. Calls retry with backoff on 429/5xx (waiting as long as Google asks on free-tier per-minute limits, up to 60 s), then switch to the fallback model; a model that just failed is skipped for 2 minutes. Tested 2026-11-27 on a free-tier key: `gemini-3.5-flash-lite` answered in ~1 s while the 3.6/3.7/3.8 flash models were often overloaded (503/504). Without a key those buttons are disabled and skills stay "claimed". Run `uv run python -m app.cli gemini-check` to list the models your key can use and test one call. |
 
 ### Enabling Google sign-in
@@ -80,7 +81,8 @@ Vercel. Put all three in Singapore. Pushing to `master` redeploys both apps.
    not follow the root directory), region Singapore.
 2. Add a **volume** mounted at `/data`.
 3. Variables: `DATABASE_URL` (Supabase string), `STORAGE_DIR=/data`, `PUBLIC_URL=https://<vercel domain>`,
-   `SECRET_KEY` (new), `COOKIE_SECURE=true`, `SMTP_*`, `GEMINI_*`, `GOOGLE_*`.
+   `SECRET_KEY` (new), `COOKIE_SECURE=true`, `BREVO_API_KEY` + `BREVO_SENDER` (not `SMTP_*`:
+   Railway blocks outbound SMTP below the Pro plan), `GEMINI_*`, `GOOGLE_*`.
 4. *Networking* → generate a domain. That URL is `API_INTERNAL_URL` for the frontend.
 
 Each deploy builds the `Dockerfile`, runs `alembic upgrade head` (pre-deploy), then waits for
