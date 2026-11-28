@@ -1,0 +1,88 @@
+.head {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  color: var(--teal-700);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: clamp(30px, 3.4vw, 42px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.sub {
+  color: var(--ink-soft);
+  font-size: 17px;
+}
+
+.form {
+  display: grid;
+  gap: 22px;
+}
+
+.steps {
+  margin-bottom: 32px;
+}
+
+.between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.link {
+  color: var(--teal-700);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  color: var(--teal-900);
+}
+
+.smallLink {
+  composes: link;
+  font-size: 14.5px;
+}
+
+.switch {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  text-align: center;
+}
+
+.privacy {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--mint-100);
+  color: var(--teal-900);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.privacy svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--teal-700);
+}
+
+.footnote {
+  color: var(--ink-soft);
+  font-size: 13px;
+  text-align: center;
+}

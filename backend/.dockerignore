@@ -1,0 +1,6 @@
+# Never bake secrets or uploaded KTP photos into the image.
+.env
+storage/
+.venv/
+__pycache__/
+*.pyc

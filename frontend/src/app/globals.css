@@ -36,6 +36,14 @@
   --brand-ink: var(--teal-900);
   --on-brand: #ffffff;
 
+  /* Status colours (forms, verification) */
+  --ok: #1d7a4f;
+  --ok-soft: #e3f4ea;
+  --warn: #8a5a00; /* = yellow-700, text-safe on yellow-100 */
+  --warn-soft: var(--yellow-100);
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+
   --radius-sm: 10px;
   --radius: 18px;
   --radius-lg: 28px;

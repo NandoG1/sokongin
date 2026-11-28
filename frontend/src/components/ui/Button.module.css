@@ -17,6 +17,24 @@
     border-color 0.18s ease,
     color 0.18s ease,
     transform 0.18s ease;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.btn[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.85;
+}
+
+.sm {
+  min-height: 36px;
+  padding: 6px 14px;
+  gap: 7px;
+  font-size: 14px;
 }
 
 .lg {
@@ -35,12 +53,28 @@
   transition: transform 0.18s ease;
 }
 
-.btn:hover .arrow {
+.btn:hover:not(:disabled) .arrow {
   transform: translateX(3px);
 }
 
-.btn:active {
+.btn:active:not(:disabled) {
   transform: translateY(1px);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .primary {
@@ -79,6 +113,39 @@
 
 .light:hover {
   background: var(--yellow-100);
+}
+
+/* Quiet filled button on white cards */
+.soft {
+  background: var(--mint-100);
+  color: var(--teal-800);
+}
+
+.soft:hover:not(:disabled) {
+  background: var(--mint-200);
+}
+
+.danger {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  color: var(--danger);
+}
+
+.danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+.dangerSolid {
+  background: var(--danger);
+  color: #fff;
+}
+
+.dangerSolid:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 85%, #000);
+}
+
+.primary:disabled:hover {
+  background: var(--teal-700);
 }
 
 @media (max-width: 420px) {
