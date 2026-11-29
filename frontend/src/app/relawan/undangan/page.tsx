@@ -5,6 +5,7 @@ import { VolunteerShell } from "@/components/app/shells";
 import { InvitationPill } from "@/components/match/parts";
 import s from "@/components/match/match.module.css";
 import { ButtonLink } from "@/components/ui/Button";
+import { PendingLabel } from "@/components/ui/PendingLabel";
 import { formatDate } from "@/lib/format";
 import { load, requireRole } from "@/lib/server";
 import type { VolunteerInvitations } from "@/lib/types";
@@ -32,7 +33,7 @@ export default async function InvitationsInbox({ searchParams }: { searchParams:
         <nav className={s.tabs} aria-label="Status undangan">
           {TABS.map((t) => (
             <Link key={t.key} href={`/relawan/undangan?tab=${t.key}`} className={s.tab} aria-current={t.key === current.key ? "page" : undefined}>
-              {t.label}
+              <PendingLabel>{t.label}</PendingLabel>
               {data[t.group].length ? <span className={s.count}>{data[t.group].length}</span> : null}
             </Link>
           ))}

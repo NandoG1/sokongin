@@ -5,6 +5,7 @@ import { VolunteerShell } from "@/components/app/shells";
 import { InvitationPill, ScoreRing } from "@/components/match/parts";
 import s from "@/components/match/match.module.css";
 import { ButtonLink } from "@/components/ui/Button";
+import { PendingLabel } from "@/components/ui/PendingLabel";
 import { labelOf } from "@/lib/format";
 import { getMeta, load, requireRole } from "@/lib/server";
 import type { Opportunities } from "@/lib/types";
@@ -25,10 +26,10 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         <PageHead title="Cari proyek" sub="Peran dari UMKM terverifikasi yang sedang mencari relawan, diurutkan dari yang paling cocok dengan Anda." />
         <nav className={s.tabs} aria-label="Saring proyek">
           <Link href="/relawan/proyek" className={s.tab} aria-current={!learnOnly ? "page" : undefined}>
-            Paling cocok dulu
+            <PendingLabel>Paling cocok dulu</PendingLabel>
           </Link>
           <Link href="/relawan/proyek?belajar=1" className={s.tab} aria-current={learnOnly ? "page" : undefined}>
-            Melatih keahlian yang ingin saya pelajari
+            <PendingLabel>Melatih keahlian yang ingin saya pelajari</PendingLabel>
           </Link>
         </nav>
 

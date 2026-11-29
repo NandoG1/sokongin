@@ -1,0 +1,228 @@
+/* Loading skeletons (Skeleton.tsx). Layout boxes come from ui.module.css; this file only
+   draws the placeholder shapes and the few layouts the real pages build inline. */
+
+.root {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+/* Wait a beat before showing the bones, so a quick navigation doesn't flash them. */
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    animation: appear 0.2s ease-out 0.12s both;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.bone {
+  --bone: #e6efea;
+  --bone-hi: #f5f9f7;
+  display: block;
+  flex: none;
+  max-width: 100%;
+  border-radius: 7px;
+  background: var(--bone);
+}
+
+/* A soft highlight sweeping left to right; off for people who prefer less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .bone {
+    background: linear-gradient(90deg, var(--bone) 33%, var(--bone-hi) 50%, var(--bone) 67%) 100% 0 / 300% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* ---------------------------------------------------------------- small layouts */
+
+.lines {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.headText {
+  display: grid;
+  flex: 1 1 320px;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ring {
+  display: block;
+}
+
+.between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stack {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-width: 0;
+}
+
+/* same box as the project tabs / admin filters */
+.tabs {
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--mint-50);
+  justify-self: start;
+}
+
+.cand {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+}
+
+.candBody {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.person > .lines {
+  flex: 1 1 auto;
+}
+
+.timeline {
+  display: grid;
+  gap: 18px;
+}
+
+.tlItem {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.fields {
+  display: grid;
+  gap: 20px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.step {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.step:last-child {
+  flex: 0 0 auto;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.table {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.tr {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tr:last-child {
+  border-bottom: 0;
+}
+
+.auth {
+  gap: 28px;
+}
+
+@media (max-width: 720px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 16px;
+  }
+
+  /* phones: name block + action on one line, the middle columns go */
+  .tr > :nth-child(2),
+  .tr > :nth-child(3),
+  .tr > :nth-child(4),
+  .tr > :nth-child(5) {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  /* the score ring sits under the name on phones; leave it out of the skeleton */
+  .ring {
+    display: none;
+  }
+
+  .cand {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}

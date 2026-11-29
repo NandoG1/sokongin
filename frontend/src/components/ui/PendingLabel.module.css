@@ -1,0 +1,24 @@
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+
+/* The short delay keeps quick navigations from blinking. */
+.label[data-pending] {
+  cursor: progress;
+  animation: pulse 1s ease-in-out 0.12s infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label[data-pending] {
+    animation: none;
+    opacity: 0.55;
+  }
+}

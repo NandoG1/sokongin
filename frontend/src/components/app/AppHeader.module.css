@@ -134,8 +134,17 @@
   cursor: pointer;
 }
 
-.avatarBtn:hover {
+.avatarBtn:hover:not(:disabled) {
   border-color: #a9c2b8;
+}
+
+.avatarBtn:disabled {
+  cursor: default;
+}
+
+/* Account not loaded yet (loading.tsx): a quiet circle where the initials go. */
+.avatar[data-ghost] {
+  background: var(--mint-100);
 }
 
 .avatarCaret {

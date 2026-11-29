@@ -4,6 +4,7 @@ import { Card, Empty, Page, PageHead, StatusPill } from "@/components/app/ui";
 import { AdminShell } from "@/components/app/shells";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { PendingLabel } from "@/components/ui/PendingLabel";
 import { timeAgo } from "@/lib/format";
 import { load, requireRole } from "@/lib/server";
 import type { Queue } from "@/lib/types";
@@ -75,7 +76,7 @@ export default async function AdminQueue({ searchParams }: { searchParams: Promi
         <nav className={s.tabs} aria-label="Saring status">
           {FILTERS.map(([k, label]) => (
             <Link key={k} href={href(k)} className={s.tab} aria-current={status === k ? "page" : undefined}>
-              {label}
+              <PendingLabel>{label}</PendingLabel>
               {k === "pending" && c.pending ? <span className={s.tabCount}>{c.pending}</span> : null}
             </Link>
           ))}

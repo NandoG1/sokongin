@@ -7,6 +7,7 @@ import { Chain, FacetBlock, InvitationPill, inviteMessage, ProjectStatusPill, Pr
 import s from "@/components/match/match.module.css";
 import { LockedFeature } from "@/components/umkm/LockedFeature";
 import { ButtonLink } from "@/components/ui/Button";
+import { PendingLabel } from "@/components/ui/PendingLabel";
 import { firstName, initials, labelOf } from "@/lib/format";
 import { getMeta, load, requireUmkm } from "@/lib/server";
 import type { Project, Recommendations } from "@/lib/types";
@@ -58,8 +59,10 @@ export default async function RecommendationsPage({
           <nav className={s.tabs} aria-label="Pilih peran">
             {p.roles.map((r) => (
               <Link key={r.id} href={`/umkm/proyek/${p.id}/rekomendasi?peran=${r.id}`} className={s.tab} aria-current={r.id === role.id ? "page" : undefined}>
-                {r.filled_by ? "✓ " : ""}
-                {r.name}
+                <PendingLabel>
+                  {r.filled_by ? "✓ " : ""}
+                  {r.name}
+                </PendingLabel>
               </Link>
             ))}
           </nav>

@@ -17,7 +17,8 @@ type Props = {
   home: string;
   nav: NavItem[];
   menu: MenuItem[];
-  user: { name: string; email: string; roleLabel: string; subtitle?: string | null };
+  /** Left out while the page is loading (loading.tsx): the nav works, the account menu waits. */
+  user?: { name: string; email: string; roleLabel: string; subtitle?: string | null };
   status?: StatusChip;
   tag?: string;
   avatarTone?: "teal" | "terracotta";
@@ -79,10 +80,12 @@ export function AppHeader({ home, nav, menu, user, status, tag, avatarTone = "te
     }
   }
 
-  const avatar = (
+  const avatar = user ? (
     <span className={s.avatar} data-tone={avatarTone} aria-hidden="true">
       {initials(user.name)}
     </span>
+  ) : (
+    <span className={s.avatar} data-ghost aria-hidden="true" />
   );
 
   const chip = status ? (
@@ -127,12 +130,13 @@ export function AppHeader({ home, nav, menu, user, status, tag, avatarTone = "te
                 aria-expanded={menuOpen}
                 aria-controls={menuId}
                 aria-label="Menu akun"
+                disabled={!user}
                 onClick={() => setMenuOpen((v) => !v)}
               >
                 {avatar}
                 <Icon name="chevronDown" size={18} className={s.avatarCaret} />
               </button>
-              {menuOpen ? (
+              {menuOpen && user ? (
                 <div className={s.menu} id={menuId}>
                   <div className={s.menuUser}>
                     {avatar}
@@ -179,13 +183,15 @@ export function AppHeader({ home, nav, menu, user, status, tag, avatarTone = "te
               <Icon name="close" size={22} />
             </button>
           </div>
-          <div className={s.drawerUser}>
-            {avatar}
-            <span>
-              <b>{user.name}</b>
-              <span>{user.subtitle ?? user.roleLabel}</span>
-            </span>
-          </div>
+          {user ? (
+            <div className={s.drawerUser}>
+              {avatar}
+              <span>
+                <b>{user.name}</b>
+                <span>{user.subtitle ?? user.roleLabel}</span>
+              </span>
+            </div>
+          ) : null}
           {chip ? <div style={{ marginBottom: 12 }}>{chip}</div> : null}
           <nav className={s.drawerNav} aria-label="Menu">
             {[...nav, ...menu].map((n) => (

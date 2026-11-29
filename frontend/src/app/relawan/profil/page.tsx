@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Card, Empty, KeyValue, Page } from "@/components/app/ui";
 import { VolunteerShell } from "@/components/app/shells";
 import { ButtonLink } from "@/components/ui/Button";
+import { PendingLabel } from "@/components/ui/PendingLabel";
 import { formatDate, initials, labelOf } from "@/lib/format";
 import { getMeta, load, requireRole } from "@/lib/server";
 import type { Onboarding, ProfileItem, ProfileView } from "@/lib/types";
@@ -148,7 +149,7 @@ export default async function VolunteerProfilePage({ searchParams }: { searchPar
         <nav className={s.tabs} aria-label="Bagian profil">
           {TABS.map(([k, label]) => (
             <Link key={k} href={`/relawan/profil?tab=${k}`} className={s.tab} aria-current={tab === k ? "page" : undefined} scroll={false}>
-              {label}
+              <PendingLabel>{label}</PendingLabel>
             </Link>
           ))}
         </nav>
